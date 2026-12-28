@@ -1,0 +1,79 @@
+{
+  "greeting": {
+    "morning": "ಶುಭೋದಯ, {{name}}",
+    "afternoon": "ಶುಭ ಮಧ್ಯಾಹ್ನ, {{name}}",
+    "evening": "ಶುಭ ಸಂಜೆ, {{name}}"
+  },
+  "subtitle": "{{date}} · {{count}} ಭೇಟಿಗಳು ಪ್ರಗತಿಯಲ್ಲಿವೆ",
+  "criticalBanner": {
+    "title": "ಗಂಭೀರ: {{patient}} — {{title}}",
+    "meta": "{{by}} ವರದಿ ಮಾಡಿದ್ದಾರೆ · {{ago}} · ಇನ್ನೂ ನಿಯೋಜಿಸಿಲ್ಲ",
+    "metaAssigned": "{{by}} ವರದಿ ಮಾಡಿದ್ದಾರೆ · {{ago}} · {{owner}} ಅವರಿಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ",
+    "open": "ಎಚ್ಚರಿಕೆ ತೆರೆಯಿರಿ"
+  },
+  "stats": {
+    "totalPatients": "ಒಟ್ಟು ರೋಗಿಗಳು",
+    "totalPatientsSub": "ಈ ತಿಂಗಳು +{{count}}",
+    "activeCaretakers": "ಸಕ್ರಿಯ ಆರೈಕೆದಾರರು",
+    "activeCaretakersSub": "{{count}} ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದ್ದಾರೆ",
+    "pendingApprovals": "ಬಾಕಿ ಅನುಮೋದನೆಗಳು",
+    "pendingApprovalsSub": "ಹಳೆಯದು {{age}}",
+    "openConcerns": "ತೆರೆದ ಎಚ್ಚರಿಕೆಗಳು",
+    "openConcernsSub": "{{count}} ಗಂಭೀರ",
+    "completedToday": "ಇಂದು ಪೂರ್ಣಗೊಂಡವು",
+    "completedTodaySub": "ವೇಳಾಪಟ್ಟಿಯ {{pct}}%",
+    "ongoingVisits": "ನಡೆಯುತ್ತಿರುವ ಭೇಟಿಗಳು",
+    "ongoingVisitsSub": "ಈಗ ಚೆಕ್ ಇನ್ ಆಗಿದ್ದಾರೆ"
+  },
+  "approvalsCard": {
+    "title_one": "{{count}} ಅಪ್‌ಡೇಟ್ ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ",
+    "title_other": "{{count}} ಅಪ್‌ಡೇಟ್‌ಗಳು ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿವೆ",
+    "sub": "ಹಳೆಯದು {{age}} ರಿಂದ ಕಾಯುತ್ತಿದೆ",
+    "cta": "ಪರಿಶೀಲಿಸಿ"
+  },
+  "visitChart": {
+    "title": "ಭೇಟಿಗಳು · ಕಳೆದ 7 ದಿನಗಳು",
+    "completed": "ಪೂರ್ಣಗೊಂಡವು",
+    "scheduled": "ನಿಗದಿಯಾದವು",
+    "today": "ಇಂದು",
+    "aria": "ಕಳೆದ 7 ದಿನಗಳ ನಿಗದಿತ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಭೇಟಿಗಳು",
+    "table": "ಕೋಷ್ಟಕವಾಗಿ ತೋರಿಸಿ",
+    "day": "ದಿನ"
+  },
+  "approvalChart": {
+    "title": "ಅನುಮೋದನೆಗಳು · ಕಳೆದ 4 ವಾರಗಳು",
+    "approved": "ಅನುಮೋದಿತ",
+    "rejected": "ತಿರಸ್ಕೃತ",
+    "pending": "ಬಾಕಿ",
+    "aria": "ಪ್ರತಿ ವಾರದ ಅನುಮೋದಿತ, ತಿರಸ್ಕೃತ ಮತ್ತು ಬಾಕಿ ಆರೈಕೆ ಅಪ್‌ಡೇಟ್‌ಗಳು"
+  },
+  "tasks": {
+    "title": "ಇಂದಿನ ಕಾರ್ಯಗಳು ವಿಧವಾರು",
+    "completion": "{{pct}}% ಮುಗಿದಿದೆ",
+    "doneLabel": "ಮುಗಿದಿದೆ",
+    "aria": "ವರ್ಗವಾರು ಇಂದಿನ ಕಾರ್ಯಗಳ ಪಾಲು"
+  },
+  "now": {
+    "title": "ಈಗ ನಡೆಯುತ್ತಿರುವುದು",
+    "openSchedule": "ವೇಳಾಪಟ್ಟಿ ತೆರೆಯಿರಿ",
+    "since": "{{name}} · {{time}} ರಿಂದ",
+    "due": "{{name}} · {{time}} ಕ್ಕೆ ನಿಗದಿ",
+    "empty": "ಈಗ ಯಾವುದೇ ಭೇಟಿ ನಡೆಯುತ್ತಿಲ್ಲ."
+  },
+  "activity": {
+    "title": "ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆ",
+    "empty": "ಇಂದು ಇನ್ನೂ ಯಾವುದೇ ಚಟುವಟಿಕೆ ಇಲ್ಲ.",
+    "types": {
+      "care_update_submitted": "<b>{{actor}}</b> ಆರೈಕೆ ಅಪ್‌ಡೇಟ್ ಸಲ್ಲಿಸಿದ್ದಾರೆ",
+      "care_update_approved": "<b>{{actor}}</b> ಆರೈಕೆ ಅಪ್‌ಡೇಟ್ ಅನುಮೋದಿಸಿದ್ದಾರೆ",
+      "care_update_rejected": "<b>{{actor}}</b> ಅಪ್‌ಡೇಟ್‌ನಲ್ಲಿ ಬದಲಾವಣೆ ಕೇಳಿದ್ದಾರೆ",
+      "visit_checked_in": "<b>{{actor}}</b> ಭೇಟಿಗೆ ಚೆಕ್ ಇನ್ ಆಗಿದ್ದಾರೆ",
+      "visit_completed": "<b>{{actor}}</b> ಭೇಟಿ ಪೂರ್ಣಗೊಳಿಸಿದ್ದಾರೆ",
+      "visit_missed": "<b>{{actor}}</b> ಭೇಟಿ ತಪ್ಪಿಸಿದ್ದಾರೆ",
+      "concern_reported": "<b>{{actor}}</b> ಕಾಳಜಿ ವರದಿ ಮಾಡಿದ್ದಾರೆ",
+      "family_registered": "<b>{{actor}}</b> ಕುಟುಂಬ ಸದಸ್ಯರಾಗಿ ನೋಂದಾಯಿಸಿದ್ದಾರೆ",
+      "caretaker_registered": "<b>{{actor}}</b> ಆರೈಕೆ ಸಿಬ್ಬಂದಿಯಾಗಿ ನೋಂದಾಯಿಸಿದ್ದಾರೆ",
+      "prescription_uploaded": "<b>{{actor}}</b> ಔಷಧಿ ಚೀಟಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ್ದಾರೆ"
+    }
+  }
+}

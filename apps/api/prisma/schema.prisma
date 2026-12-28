@@ -1,0 +1,1067 @@
+// schema.prisma — Family Connect (PostgreSQL 17 + Prisma ORM 7)
+// Connection URLs live in prisma.config.ts (DATABASE_URL / DIRECT_DATABASE_URL).
+//
+// Source of truth for names and values: packages/contracts. Every enum below mirrors a list there
+// (noted next to it). The API serialises rows into the contract shapes — see apps/api/README.md
+// "Mapping rows to API objects" (id → _id, name → fullName for users, date + time → ISO start/end …).
+// SQL Prisma cannot express lives in prisma/sql: before.sql (extensions, sequences) goes at the TOP of the
+// first migration, extra.sql (CHECKs, partial unique indexes, exclusion constraint, triggers) at the END.
+// roles.sql is run by the platform team after every `prisma migrate deploy`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Enums (mirror packages/contracts/src/enums.ts) ─────────────
+
+enum Role { // USER_ROLES
+  super_admin
+  admin
+  caretaker
+  nurse
+  doctor
+  family
+}
+
+enum AccountStatus { // ACCOUNT_STATUSES
+  pending_approval
+  active
+  deactivated
+  rejected
+  locked // temporary, see users.lock_until
+}
+
+enum Designation { // STAFF_ROLES
+  caretaker
+  nurse
+  doctor
+}
+
+enum GovernmentIdType { // GOV_ID_TYPES
+  aadhaar
+  pan
+  driving_licence
+}
+
+enum Gender { // GENDERS
+  male
+  female
+  other
+}
+
+enum Relationship { // RELATIONSHIPS
+  son
+  daughter
+  spouse
+  sibling
+  grandchild
+  parent
+  relative
+  guardian
+  other
+}
+
+enum BloodGroup {
+  A_POS  @map("A+")
+  A_NEG  @map("A-")
+  B_POS  @map("B+")
+  B_NEG  @map("B-")
+  AB_POS @map("AB+")
+  AB_NEG @map("AB-")
+  O_POS  @map("O+")
+  O_NEG  @map("O-")
+}
+
+enum PatientStatus { // PATIENT_STATUSES
+  active
+  inactive
+  discharged
+}
+
+enum AssignmentRole { // STAFF_ROLES
+  caretaker
+  nurse
+  doctor
+}
+
+enum FamilyLinkStatus {
+  pending // registration waiting for admin
+  active
+  rejected
+  removed
+}
+
+enum TaskCategory { // TASK_CATEGORIES
+  personal_care
+  food_nutrition
+  mobility
+  medication
+  vitals
+}
+
+enum TaskFrequency { // TASK_FREQUENCIES
+  every_visit
+  daily
+  weekly
+  as_needed
+}
+
+enum CarePlanStatus { // CARE_PLAN_STATUSES
+  active
+  draft
+  completed
+  archived
+}
+
+enum VisitStatus { // VISIT_STATUSES
+  scheduled
+  in_progress
+  completed
+  cancelled
+  missed
+}
+
+enum CareUpdateStatus { // CARE_UPDATE_STATUSES without `draft` (drafts live on the phone only)
+  pending_approval
+  approved
+  rejected
+}
+
+enum RejectionCategory { // REJECTION_CATEGORIES
+  incomplete_tasks
+  incorrect_information
+  missing_details
+  other
+}
+
+enum PrescriptionStatus { // PRESCRIPTION_STATUSES
+  pending
+  approved
+  rejected
+}
+
+enum Severity { // SEVERITIES
+  low
+  medium
+  high
+  critical
+}
+
+enum AlertStatus { // ALERT_STATUSES
+  open
+  assigned
+  in_progress
+  resolved
+  closed
+}
+
+enum AlertSource {
+  concern // raised inside a care update
+  emergency // POST /alerts/emergency from the care team app
+}
+
+enum AlertEventAction {
+  reported
+  assigned
+  status_changed
+  note
+}
+
+enum MedicalRecordType { // MEDICAL_RECORD_TYPES
+  lab_report
+  discharge_summary
+  care_plan
+  other
+}
+
+enum MedicalRecordStatus {
+  approved
+  archived
+}
+
+enum UploadContext { // UPLOAD_CONTEXTS
+  care_update_photo
+  emergency_photo
+  id_document
+  relationship_proof
+  profile_photo
+  prescription
+  medical_record
+  doctor_visit_attachment
+  message_attachment
+}
+
+enum NotificationType { // NOTIFICATION_TYPES
+  care_update_submitted
+  care_update_approved
+  care_update_rejected
+  visit_scheduled
+  visit_reminder
+  visit_started
+  visit_completed
+  visit_cancelled
+  visit_missed
+  schedule_changed
+  prescription_submitted
+  prescription_approved
+  prescription_rejected
+  record_published
+  new_message
+  emergency_reported
+  emergency_assigned
+  concern_raised
+  concern_resolved
+  registration_pending
+  account_approved
+  account_rejected
+  access_removed
+}
+
+enum ProfileChangeField { // PROFILE_CHANGE_FIELDS
+  mobile
+  address
+  qualification
+  photo
+}
+
+enum RequestStatus {
+  pending
+  approved
+  rejected
+}
+
+enum ApprovalSubject {
+  user_registration
+  family_link
+  care_update
+  prescription
+  profile_change
+}
+
+enum ApprovalDecision {
+  approved
+  rejected
+}
+
+enum AuditAction {
+  create
+  update
+  delete
+  approve
+  reject
+  login
+  logout
+  password_change
+  status_change
+  download // prescription / medical record file downloads
+  export // report CSV exports
+}
+
+enum DevicePlatform { // DeviceRegistration.platform
+  android
+  ios
+  web
+}
+
+enum AuditResource {
+  user
+  patient
+  care_update
+  visit
+  prescription
+  medical_record
+  care_plan
+  alert
+  conversation
+  settings
+  doctor_visit
+  report
+}
+
+// ───────────── Users, sessions, devices ─────────────
+
+model User {
+  id                     String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                   String            @db.VarChar(100) // API: fullName (SessionUser, profiles) or name (StaffMember)
+  email                  String?           @unique @db.VarChar(254) // stored lower-case
+  mobile                 String            @unique @db.VarChar(13) // +91 and 10 digits (CHECK in extra.sql)
+  passwordHash           String            @map("password_hash") @db.VarChar(255) // Argon2id; never selected by default
+  role                   Role
+  accountStatus          AccountStatus     @default(pending_approval) @map("account_status")
+  designation            Designation?
+  // Staff profile (StaffRegisterRequest, StaffCreateRequest, StaffProfile)
+  specialisation         String?           @db.VarChar(120)
+  registrationNumber     String?           @unique @map("registration_number") @db.VarChar(40) // doctors; DUPLICATE_REGISTRATION
+  qualification          String?           @db.VarChar(200)
+  experience             String?           @db.VarChar(200)
+  clinic                 String?           @db.VarChar(200)
+  trustedPrescriber      Boolean           @default(false) @map("trusted_prescriber") // doctor's prescriptions publish without review
+  onLeaveUntil           DateTime?         @map("on_leave_until") @db.Date // care team "on leave"
+  // Identity
+  governmentIdType       GovernmentIdType? @map("government_id_type")
+  governmentIdEncrypted  String?           @map("government_id_encrypted") // AES-256-GCM ciphertext
+  governmentIdLast4      String?           @map("government_id_last4") @db.Char(4)
+  governmentIdHash       String?           @unique @map("government_id_hash") @db.Char(64) // HMAC-SHA256(type:number); DUPLICATE_ID
+  governmentIdUploadId   String?           @unique @map("government_id_upload_id") @db.Uuid
+  photoUploadId          String?           @unique @map("photo_upload_id") @db.Uuid
+  // Address (staff send one line: stored in address_street)
+  addressStreet          String?           @map("address_street") @db.VarChar(500)
+  addressCity            String?           @map("address_city") @db.VarChar(100)
+  addressState           String?           @map("address_state") @db.VarChar(100)
+  addressPincode         String?           @map("address_pincode") @db.Char(6)
+  // Preferences: FamilyNotificationPreferences for families, NotificationPreferences for admins
+  notificationPreferences Json             @default("{}") @map("notification_preferences")
+  language               String            @default("en") @db.VarChar(5)
+  // Sign-in protection
+  loginAttempts          Int               @default(0) @map("login_attempts")
+  lockUntil              DateTime?         @map("lock_until") @db.Timestamptz(3)
+  lastLoginAt            DateTime?         @map("last_login_at") @db.Timestamptz(3)
+  lastActiveAt           DateTime?         @map("last_active_at") @db.Timestamptz(3)
+  passwordChangedAt      DateTime?         @map("password_changed_at") @db.Timestamptz(3)
+  // Approval
+  createdById            String?           @map("created_by_id") @db.Uuid
+  approvedById           String?           @map("approved_by_id") @db.Uuid
+  approvedAt             DateTime?         @map("approved_at") @db.Timestamptz(3)
+  rejectionReason        String?           @map("rejection_reason") @db.VarChar(500)
+  version                Int               @default(1)
+  isDemo                 Boolean           @default(false) @map("is_demo")
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy      User?   @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy     User?   @relation("UserApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  governmentIdUpload Upload? @relation("UserGovernmentId", fields: [governmentIdUploadId], references: [id], onDelete: SetNull)
+  photoUpload    Upload? @relation("UserPhoto", fields: [photoUploadId], references: [id], onDelete: SetNull)
+  usersCreated   User[]  @relation("UserCreatedBy")
+  usersApproved  User[]  @relation("UserApprovedBy")
+
+  sessions             Session[]
+  deviceTokens         DeviceToken[]
+  uploads              Upload[]                  @relation("UploadOwner")
+  assignments          PatientAssignment[]       @relation("AssignmentStaff")
+  assignmentsMade      PatientAssignment[]       @relation("AssignmentAssignedBy")
+  familyLinks          FamilyLink[]              @relation("FamilyLinkUser")
+  familyLinksApproved  FamilyLink[]              @relation("FamilyLinkApprovedBy")
+  visits               Visit[]                   @relation("VisitCaretaker")
+  visitsCreated        Visit[]                   @relation("VisitCreatedBy")
+  visitsCancelled      Visit[]                   @relation("VisitCancelledBy")
+  careUpdates          CareUpdate[]              @relation("CareUpdateCaretaker")
+  careUpdatesReviewed  CareUpdate[]              @relation("CareUpdateReviewedBy")
+  prescriptions        Prescription[]            @relation("PrescriptionDoctor")
+  rxReviewed           Prescription[]            @relation("PrescriptionReviewedBy")
+  rxUploaded           Prescription[]            @relation("PrescriptionUploadedBy")
+  doctorVisits         DoctorVisitRecord[]
+  medicalRecords       MedicalRecord[]           @relation("MedicalRecordUploadedBy")
+  conversations        ConversationParticipant[]
+  conversationsLast    Conversation[]            @relation("ConversationLastSender")
+  messages             Message[]
+  notifications        Notification[]
+  alertsReported       Alert[]                   @relation("AlertReportedBy")
+  alertsAssigned       Alert[]                   @relation("AlertAssignedTo")
+  alertsResolved       Alert[]                   @relation("AlertResolvedBy")
+  alertEvents          AlertEvent[]
+  approvals            ApprovalRecord[]
+  profileChanges       ProfileChangeRequest[]    @relation("ProfileChangeUser")
+  profileChangesReviewed ProfileChangeRequest[]  @relation("ProfileChangeReviewedBy")
+  patientsCreated      Patient[]                 @relation("PatientCreatedBy")
+  carePlansCreated     CarePlan[]                @relation("CarePlanCreatedBy")
+  auditLogs            AuditLog[]
+  settingsUpdated      Setting[]
+
+  @@index([role, accountStatus])
+  @@index([accountStatus, createdAt(sort: Desc)])
+  @@map("users")
+}
+
+/// One row per signed-in device (web cookie or mobile refresh token). Rotated on every refresh;
+/// a reused (already rotated) token revokes the whole family of sessions.
+model Session {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash") @db.Char(64) // SHA-256 of the opaque token
+  platform         DevicePlatform
+  deviceName       String?   @map("device_name") @db.VarChar(100)
+  userAgent        String?   @map("user_agent") @db.VarChar(500)
+  ipAddress        String?   @map("ip_address") @db.Inet
+  rememberMe       Boolean   @default(false) @map("remember_me")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt       DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@map("sessions")
+}
+
+/// POST /users/me/fcm-token, DELETE /users/me/fcm-token/:token
+model DeviceToken {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  token      String         @unique @db.VarChar(512)
+  platform   DevicePlatform
+  deviceName String?        @map("device_name") @db.VarChar(100)
+  appVersion String?        @map("app_version") @db.VarChar(20)
+  lastSeenAt DateTime       @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+/// POST /uploads. The id is the `fileId` every form sends. Files not attached within 24 h are deleted by a job.
+model Upload {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId      String?       @map("owner_id") @db.Uuid // NULL only for registration uploads before the account exists
+  context      UploadContext
+  storageKey   String        @unique @map("storage_key") @db.VarChar(500)
+  fileName     String        @map("file_name") @db.VarChar(255)
+  mimeType     String        @map("mime_type") @db.VarChar(100) // checked from the file signature, never the extension
+  sizeBytes    Int           @map("size_bytes")
+  width        Int?
+  height       Int?
+  sha256       String?       @db.Char(64)
+  thumbnailKey String?       @map("thumbnail_key") @db.VarChar(500)
+  attachedAt   DateTime?     @map("attached_at") @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner              User?                  @relation("UploadOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  userGovernmentId   User?                  @relation("UserGovernmentId")
+  userPhoto          User?                  @relation("UserPhoto")
+  patientPhoto       Patient?               @relation("PatientPhoto")
+  familyLinkProof    FamilyLink?
+  careUpdatePhoto    CareUpdatePhoto?
+  alertPhoto         AlertPhoto?
+  prescription       Prescription?
+  medicalRecord      MedicalRecord?
+  doctorVisitFile    DoctorVisitAttachment?
+  messageAttachment  MessageAttachment?
+  profileChange      ProfileChangeRequest?
+
+  @@index([ownerId, createdAt(sort: Desc)])
+  @@index([attachedAt, createdAt])
+  @@map("uploads")
+}
+
+// ───────────── Patients and care team ─────────────
+
+model Patient {
+  id                       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientCode              String        @unique @default(dbgenerated("('P-'::text || nextval('patient_code_seq'::regclass))")) @map("patient_code") @db.VarChar(12) // "P-1001"…; sequence created in sql/before.sql
+  name                     String        @db.VarChar(100)
+  gender                   Gender
+  dateOfBirth              DateTime      @map("date_of_birth") @db.Date // age is computed from this
+  photoUploadId            String?       @unique @map("photo_upload_id") @db.Uuid
+  contactNumber            String?       @map("contact_number") @db.VarChar(15)
+  addressStreet            String?       @map("address_street") @db.VarChar(500) // PatientUpsertRequest allows 500 (packages/validation)
+  addressArea              String?       @map("address_area") @db.VarChar(100) // StaffPatientSummary.area
+  addressCity              String?       @map("address_city") @db.VarChar(100)
+  addressState             String?       @map("address_state") @db.VarChar(100)
+  addressPincode           String?       @map("address_pincode") @db.Char(6)
+  addressLandmark          String?       @map("address_landmark") @db.VarChar(200)
+  latitude                 Decimal?      @db.Decimal(9, 6) // check-in radius
+  longitude                Decimal?      @db.Decimal(9, 6)
+  emergencyContactName     String?       @map("emergency_contact_name") @db.VarChar(100)
+  emergencyContactMobile   String?       @map("emergency_contact_mobile") @db.VarChar(15)
+  emergencyContactRelation String?       @map("emergency_contact_relation") @db.VarChar(50)
+  medicalConditions        String?       @map("medical_conditions") @db.VarChar(2000)
+  allergies                String?       @db.VarChar(1000)
+  bloodGroup               BloodGroup?   @map("blood_group")
+  status                   PatientStatus @default(active)
+  createdById              String?       @map("created_by_id") @db.Uuid
+  version                  Int           @default(1)
+  isDemo                   Boolean       @default(false) @map("is_demo")
+  createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy      User?               @relation("PatientCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  photoUpload    Upload?             @relation("PatientPhoto", fields: [photoUploadId], references: [id], onDelete: SetNull)
+  assignments    PatientAssignment[]
+  familyLinks    FamilyLink[]
+  carePlans      CarePlan[]
+  visits         Visit[]
+  careUpdates    CareUpdate[]
+  prescriptions  Prescription[]
+  medicalRecords MedicalRecord[]
+  doctorVisits   DoctorVisitRecord[]
+  conversations  Conversation[]
+  alerts         Alert[]
+
+  @@index([status])
+  @@index([name, dateOfBirth]) // DUPLICATE_PATIENT check
+  @@map("patients")
+}
+
+model PatientAssignment {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId    String         @map("patient_id") @db.Uuid
+  staffId      String         @map("staff_id") @db.Uuid
+  role         AssignmentRole
+  assignedById String?        @map("assigned_by_id") @db.Uuid
+  assignedAt   DateTime       @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  unassignedAt DateTime?      @map("unassigned_at") @db.Timestamptz(3) // NULL = current assignment
+  isDemo       Boolean        @default(false) @map("is_demo")
+
+  patient    Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  staff      User    @relation("AssignmentStaff", fields: [staffId], references: [id], onDelete: Restrict)
+  assignedBy User?   @relation("AssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([staffId, unassignedAt])
+  @@index([patientId, unassignedAt])
+  @@map("patient_assignments")
+}
+
+/// One active family member per patient (partial unique index in extra.sql → FAMILY_LIMIT_REACHED / PATIENT_LINKED).
+model FamilyLink {
+  id                       String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId                String           @map("patient_id") @db.Uuid
+  familyUserId             String           @map("family_user_id") @db.Uuid
+  relationship             Relationship
+  relationshipProofUploadId String?         @unique @map("relationship_proof_upload_id") @db.Uuid
+  status                   FamilyLinkStatus @default(pending)
+  approvedById             String?          @map("approved_by_id") @db.Uuid
+  linkedAt                 DateTime?        @map("linked_at") @db.Timestamptz(3) // set on approval
+  removedAt                DateTime?        @map("removed_at") @db.Timestamptz(3)
+  rejectionReason          String?          @map("rejection_reason") @db.VarChar(500)
+  isDemo                   Boolean          @default(false) @map("is_demo")
+  createdAt                DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  patient           Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  familyUser        User    @relation("FamilyLinkUser", fields: [familyUserId], references: [id], onDelete: Restrict)
+  approvedBy        User?   @relation("FamilyLinkApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  relationshipProof Upload? @relation(fields: [relationshipProofUploadId], references: [id], onDelete: SetNull)
+
+  @@index([familyUserId, status])
+  @@index([patientId, status])
+  @@map("family_links")
+}
+
+// ───────────── Care plans, visits, care updates ─────────────
+
+model CarePlan {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId          String         @map("patient_id") @db.Uuid
+  name               String         @db.VarChar(200)
+  description        String?        @db.VarChar(2000)
+  status             CarePlanStatus @default(active)
+  startDate          DateTime       @map("start_date") @db.Date
+  endDate            DateTime?      @map("end_date") @db.Date
+  doctorInstructions String?        @map("doctor_instructions") @db.VarChar(5000)
+  createdById        String?        @map("created_by_id") @db.Uuid
+  clonedFromId       String?        @map("cloned_from_id") @db.Uuid
+  isDemo             Boolean        @default(false) @map("is_demo")
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient    Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  createdBy  User?          @relation("CarePlanCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  clonedFrom CarePlan?      @relation("CarePlanClone", fields: [clonedFromId], references: [id], onDelete: SetNull)
+  clones     CarePlan[]     @relation("CarePlanClone")
+  tasks      CarePlanTask[]
+
+  @@index([patientId, status])
+  @@map("care_plans")
+}
+
+model CarePlanTask {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  carePlanId   String         @map("care_plan_id") @db.Uuid
+  title        String         @db.VarChar(500)
+  category     TaskCategory
+  frequency    TaskFrequency  @default(every_visit)
+  instructions String?        @db.VarChar(2000)
+  required     Boolean        @default(false)
+  sortOrder    Int            @default(0) @map("sort_order")
+
+  carePlan        CarePlan         @relation(fields: [carePlanId], references: [id], onDelete: Cascade)
+  careUpdateTasks CareUpdateTask[]
+
+  @@index([carePlanId, sortOrder])
+  @@map("care_plan_tasks")
+}
+
+model Visit {
+  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId          String      @map("patient_id") @db.Uuid
+  caretakerId        String      @map("caretaker_id") @db.Uuid // any staff role (doctor visits too)
+  date               DateTime    @db.Date // IST calendar date; API exposes ISO `start` / `end`
+  startTime          DateTime    @map("start_time") @db.Time(0)
+  endTime            DateTime    @map("end_time") @db.Time(0)
+  status             VisitStatus @default(scheduled)
+  recurrenceId       String?     @map("recurrence_id") @db.Uuid // visits created together by "recurring"
+  // Check-in / check-out (location is admin-only, never sent to families)
+  checkInAt          DateTime?   @map("check_in_at") @db.Timestamptz(3)
+  checkOutAt         DateTime?   @map("check_out_at") @db.Timestamptz(3)
+  checkInLatitude    Decimal?    @map("check_in_latitude") @db.Decimal(9, 6)
+  checkInLongitude   Decimal?    @map("check_in_longitude") @db.Decimal(9, 6)
+  checkInDistanceM   Int?        @map("check_in_distance_m")
+  checkOutLatitude   Decimal?    @map("check_out_latitude") @db.Decimal(9, 6)
+  checkOutLongitude  Decimal?    @map("check_out_longitude") @db.Decimal(9, 6)
+  withinRadius       Boolean?    @map("within_radius")
+  cancellationReason String?     @map("cancellation_reason") @db.VarChar(500)
+  cancelledById      String?     @map("cancelled_by_id") @db.Uuid
+  reminderSentAt     DateTime?   @map("reminder_sent_at") @db.Timestamptz(3) // visit sweep: 1-hour reminder sent
+  internalNotes      String?     @map("internal_notes") @db.VarChar(2000) // never sent to families
+  createdById        String?     @map("created_by_id") @db.Uuid
+  version            Int         @default(1)
+  isDemo             Boolean     @default(false) @map("is_demo")
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient     Patient      @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  caretaker   User         @relation("VisitCaretaker", fields: [caretakerId], references: [id], onDelete: Restrict)
+  createdBy   User?        @relation("VisitCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  cancelledBy User?        @relation("VisitCancelledBy", fields: [cancelledById], references: [id], onDelete: Restrict)
+  careUpdates CareUpdate[]
+  alerts      Alert[]
+
+  @@index([patientId, date, status])
+  @@index([caretakerId, date])
+  @@index([status, date])
+  @@map("visits")
+}
+
+model CareUpdate {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId         String             @map("patient_id") @db.Uuid
+  caretakerId       String             @map("caretaker_id") @db.Uuid
+  visitId           String?            @map("visit_id") @db.Uuid
+  visitDate         DateTime           @map("visit_date") @db.Date
+  checkInAt         DateTime?          @map("check_in_at") @db.Timestamptz(3)
+  checkOutAt        DateTime?          @map("check_out_at") @db.Timestamptz(3)
+  withinRadius      Boolean?           @map("within_radius")
+  temperatureF      Decimal?           @map("temperature_f") @db.Decimal(4, 1)
+  bpSystolic        Int?               @map("bp_systolic") @db.SmallInt
+  bpDiastolic       Int?               @map("bp_diastolic") @db.SmallInt
+  pulse             Int?               @db.SmallInt
+  spo2              Int?               @db.SmallInt
+  weightKg          Decimal?           @map("weight_kg") @db.Decimal(5, 1)
+  bloodSugar        Int?               @map("blood_sugar") @db.SmallInt
+  nutrition         Json?              // CareUpdateSubmitRequest.nutrition { meals[], waterGlasses }
+  mobility          Json?              // CareUpdateSubmitRequest.mobility { activities[], note }
+  notes             String             @db.VarChar(5000)
+  status            CareUpdateStatus   @default(pending_approval)
+  reviewedById      String?            @map("reviewed_by_id") @db.Uuid // approver or rejecter → CareUpdate.review
+  reviewedAt        DateTime?          @map("reviewed_at") @db.Timestamptz(3)
+  rejectionReason   String?            @map("rejection_reason") @db.VarChar(1000)
+  rejectionCategory RejectionCategory? @map("rejection_category")
+  clientUpdatedAt   DateTime?          @map("client_updated_at") @db.Timestamptz(3) // offline conflict check
+  submittedAt       DateTime           @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  version           Int                @default(1)
+  isDemo            Boolean            @default(false) @map("is_demo")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient    Patient             @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  caretaker  User                @relation("CareUpdateCaretaker", fields: [caretakerId], references: [id], onDelete: Restrict)
+  reviewedBy User?               @relation("CareUpdateReviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict)
+  visit      Visit?              @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  tasks      CareUpdateTask[]
+  concerns   CareUpdateConcern[]
+  photos     CareUpdatePhoto[]
+  alerts     Alert[]
+
+  @@index([patientId, status, visitDate(sort: Desc)])
+  @@index([status, submittedAt])
+  @@index([caretakerId, submittedAt(sort: Desc)])
+  @@map("care_updates")
+}
+
+model CareUpdateTask {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  careUpdateId   String       @map("care_update_id") @db.Uuid
+  carePlanTaskId String?      @map("care_plan_task_id") @db.Uuid
+  category       TaskCategory
+  title          String       @db.VarChar(500)
+  done           Boolean      @default(false)
+  note           String?      @db.VarChar(1000)
+  sortOrder      Int          @default(0) @map("sort_order")
+
+  careUpdate   CareUpdate    @relation(fields: [careUpdateId], references: [id], onDelete: Cascade)
+  carePlanTask CarePlanTask? @relation(fields: [carePlanTaskId], references: [id], onDelete: SetNull)
+
+  @@index([careUpdateId])
+  @@map("care_update_tasks")
+}
+
+model CareUpdateConcern {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  careUpdateId String     @map("care_update_id") @db.Uuid
+  severity     Severity
+  description  String     @db.VarChar(2000)
+  reportedAt   DateTime   @default(now()) @map("reported_at") @db.Timestamptz(3)
+
+  careUpdate CareUpdate @relation(fields: [careUpdateId], references: [id], onDelete: Cascade)
+
+  @@index([careUpdateId])
+  @@map("care_update_concerns")
+}
+
+model CareUpdatePhoto {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  careUpdateId String  @map("care_update_id") @db.Uuid
+  uploadId     String  @unique @map("upload_id") @db.Uuid
+  caption      String? @db.VarChar(200)
+  sortOrder    Int     @default(0) @map("sort_order")
+
+  careUpdate CareUpdate @relation(fields: [careUpdateId], references: [id], onDelete: Cascade)
+  upload     Upload     @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+
+  @@index([careUpdateId])
+  @@map("care_update_photos")
+}
+
+// ───────────── Doctors: prescriptions, visit records, medical records ─────────────
+
+model Prescription {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId         String             @map("patient_id") @db.Uuid
+  doctorId          String             @map("doctor_id") @db.Uuid
+  prescribedOn      DateTime           @map("prescribed_on") @db.Date
+  diagnosis         String?            @db.VarChar(300)
+  medicines         Json               @default("[]") // Prescription.medicines[]
+  medicationDetails String?            @map("medication_details") @db.VarChar(10000)
+  notes             String?            @db.VarChar(2000)
+  uploadId          String             @unique @map("upload_id") @db.Uuid
+  status            PrescriptionStatus @default(pending)
+  publishedDirectly Boolean            @default(false) @map("published_directly") // trusted prescriber
+  reviewedById      String?            @map("reviewed_by_id") @db.Uuid
+  reviewedAt        DateTime?          @map("reviewed_at") @db.Timestamptz(3)
+  rejectionReason   String?            @map("rejection_reason") @db.VarChar(1000)
+  uploadedById      String             @map("uploaded_by_id") @db.Uuid
+  version           Int                @default(1)
+  isDemo            Boolean            @default(false) @map("is_demo")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient    Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor     User    @relation("PrescriptionDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  reviewedBy User?   @relation("PrescriptionReviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict)
+  uploadedBy User    @relation("PrescriptionUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  upload     Upload  @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+
+  @@index([patientId, status, prescribedOn(sort: Desc)])
+  @@index([doctorId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
+  @@map("prescriptions")
+}
+
+/// POST /doctor-visits (care team app, doctor)
+model DoctorVisitRecord {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId    String   @map("patient_id") @db.Uuid
+  doctorId     String   @map("doctor_id") @db.Uuid
+  visitAt      DateTime @map("visit_at") @db.Timestamptz(3)
+  reason       String   @db.VarChar(500)
+  notes        String   @db.VarChar(5000)
+  followUpDate DateTime? @map("follow_up_date") @db.Date
+  isDemo       Boolean  @default(false) @map("is_demo")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  patient     Patient                 @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor      User                    @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  attachments DoctorVisitAttachment[]
+
+  @@index([patientId, visitAt(sort: Desc)])
+  @@index([doctorId, visitAt(sort: Desc)])
+  @@map("doctor_visit_records")
+}
+
+model DoctorVisitAttachment {
+  id            String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  doctorVisitId String @map("doctor_visit_id") @db.Uuid
+  uploadId      String @unique @map("upload_id") @db.Uuid
+
+  doctorVisit DoctorVisitRecord @relation(fields: [doctorVisitId], references: [id], onDelete: Cascade)
+  upload      Upload            @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+
+  @@index([doctorVisitId])
+  @@map("doctor_visit_attachments")
+}
+
+model MedicalRecord {
+  id           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId    String              @map("patient_id") @db.Uuid
+  title        String              @db.VarChar(200)
+  type         MedicalRecordType
+  uploadId     String              @unique @map("upload_id") @db.Uuid
+  status       MedicalRecordStatus @default(approved)
+  uploadedById String              @map("uploaded_by_id") @db.Uuid
+  isDemo       Boolean             @default(false) @map("is_demo")
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient    Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  uploadedBy User    @relation("MedicalRecordUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  upload     Upload  @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+
+  @@index([patientId, type, createdAt(sort: Desc)])
+  @@map("medical_records")
+}
+
+// ───────────── Messaging and notifications ─────────────
+
+model Conversation {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId           String?   @map("patient_id") @db.Uuid
+  lastMessageAt       DateTime? @map("last_message_at") @db.Timestamptz(3)
+  lastMessagePreview  String?   @map("last_message_preview") @db.VarChar(200)
+  lastMessageSenderId String?   @map("last_message_sender_id") @db.Uuid
+  isDemo              Boolean   @default(false) @map("is_demo")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient      Patient?                  @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  lastSender   User?                     @relation("ConversationLastSender", fields: [lastMessageSenderId], references: [id], onDelete: SetNull)
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@index([lastMessageAt(sort: Desc)])
+  @@map("conversations")
+}
+
+/// Message.readBy = participants whose last_read_at ≥ message.created_at.
+model ConversationParticipant {
+  conversationId String    @map("conversation_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  unreadCount    Int       @default(0) @map("unread_count")
+  lastReadAt     DateTime? @map("last_read_at") @db.Timestamptz(3)
+  joinedAt       DateTime  @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  senderId       String   @map("sender_id") @db.Uuid
+  body           String   @db.VarChar(5000) // HTML stripped on the way in
+  idempotencyKey String?  @unique @map("idempotency_key") @db.VarChar(64)
+  isDemo         Boolean  @default(false) @map("is_demo")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3) // API: timestamp
+
+  conversation Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User                @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  attachments  MessageAttachment[]
+
+  @@index([conversationId, createdAt(sort: Desc), id(sort: Desc)])
+  @@map("messages")
+}
+
+model MessageAttachment {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  messageId String @map("message_id") @db.Uuid
+  uploadId  String @unique @map("upload_id") @db.Uuid
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  upload  Upload  @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+
+  @@index([messageId])
+  @@map("message_attachments")
+}
+
+model Notification {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipientId  String           @map("recipient_id") @db.Uuid
+  type         NotificationType // category = NOTIFICATION_CATEGORY[type] (packages/contracts)
+  title        String           @db.VarChar(200)
+  body         String           @db.VarChar(1000)
+  link         String?          @db.VarChar(300) // app link, e.g. "care-update/<id>", "/visits"
+  read         Boolean          @default(false)
+  readAt       DateTime?        @map("read_at") @db.Timestamptz(3)
+  metadata     Json             @default("{}")
+  channelPush  Boolean          @default(true) @map("channel_push")
+  channelEmail Boolean          @default(false) @map("channel_email")
+  isDemo       Boolean          @default(false) @map("is_demo")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, read, createdAt(sort: Desc)])
+  @@index([recipientId, type])
+  @@map("notifications")
+}
+
+// ───────────── Alerts (concerns and emergencies) ─────────────
+
+model Alert {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference    String      @unique @db.VarChar(20) // "EM-2412-0007" (emergencies) / "CN-…" (concerns)
+  source       AlertSource
+  patientId    String      @map("patient_id") @db.Uuid
+  careUpdateId String?     @map("care_update_id") @db.Uuid
+  visitId      String?     @map("visit_id") @db.Uuid
+  severity     Severity
+  title        String      @db.VarChar(200)
+  description  String      @db.VarChar(2000)
+  status       AlertStatus @default(open)
+  reportedById String      @map("reported_by_id") @db.Uuid
+  assignedToId String?     @map("assigned_to_id") @db.Uuid
+  resolutionNotes String?  @map("resolution_notes") @db.VarChar(2000)
+  resolvedById String?     @map("resolved_by_id") @db.Uuid
+  resolvedAt   DateTime?   @map("resolved_at") @db.Timestamptz(3)
+  version      Int         @default(1)
+  isDemo       Boolean     @default(false) @map("is_demo")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  patient    Patient      @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  careUpdate CareUpdate?  @relation(fields: [careUpdateId], references: [id], onDelete: Restrict)
+  visit      Visit?       @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  reportedBy User         @relation("AlertReportedBy", fields: [reportedById], references: [id], onDelete: Restrict)
+  assignedTo User?        @relation("AlertAssignedTo", fields: [assignedToId], references: [id], onDelete: Restrict)
+  resolvedBy User?        @relation("AlertResolvedBy", fields: [resolvedById], references: [id], onDelete: Restrict)
+  events     AlertEvent[]
+  photos     AlertPhoto[]
+
+  @@index([patientId, status])
+  @@index([severity, status, createdAt(sort: Desc)])
+  @@index([assignedToId, status])
+  @@map("alerts")
+}
+
+/// Alert.timeline in the API
+model AlertEvent {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alertId   String           @map("alert_id") @db.Uuid
+  action    AlertEventAction
+  actorId   String           @map("actor_id") @db.Uuid
+  status    AlertStatus?
+  note      String?          @db.VarChar(2000)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  alert Alert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  actor User  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([alertId, createdAt])
+  @@map("alert_events")
+}
+
+model AlertPhoto {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  alertId  String @map("alert_id") @db.Uuid
+  uploadId String @unique @map("upload_id") @db.Uuid
+
+  alert  Alert  @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  upload Upload @relation(fields: [uploadId], references: [id], onDelete: Restrict)
+
+  @@index([alertId])
+  @@map("alert_photos")
+}
+
+// ───────────── Admin workflow, settings, audit ─────────────
+
+/// POST /users/me/change-requests (care team) — admin approves before the profile changes.
+model ProfileChangeRequest {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String             @map("user_id") @db.Uuid
+  field        ProfileChangeField
+  value        String             @db.VarChar(500)
+  uploadId     String?            @unique @map("upload_id") @db.Uuid // new photo
+  status       RequestStatus      @default(pending)
+  reviewedById String?            @map("reviewed_by_id") @db.Uuid
+  reviewedAt   DateTime?          @map("reviewed_at") @db.Timestamptz(3)
+  reason       String?            @db.VarChar(500)
+  requestedAt  DateTime           @default(now()) @map("requested_at") @db.Timestamptz(3)
+
+  user       User    @relation("ProfileChangeUser", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User?   @relation("ProfileChangeReviewedBy", fields: [reviewedById], references: [id], onDelete: Restrict)
+  upload     Upload? @relation(fields: [uploadId], references: [id], onDelete: SetNull)
+
+  @@index([status, requestedAt])
+  @@index([userId, requestedAt(sort: Desc)])
+  @@map("profile_change_requests")
+}
+
+model ApprovalRecord {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subjectType ApprovalSubject  @map("subject_type")
+  subjectId   String           @map("subject_id") @db.Uuid
+  decision    ApprovalDecision
+  reason      String?          @db.VarChar(1000)
+  category    RejectionCategory?
+  version     Int?             // subject version that was decided (care updates)
+  decidedById String           @map("decided_by_id") @db.Uuid
+  decidedAt   DateTime         @default(now()) @map("decided_at") @db.Timestamptz(3)
+
+  decidedBy User @relation(fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@index([subjectType, subjectId, decidedAt(sort: Desc)])
+  @@map("approval_records")
+}
+
+/// Key/value settings: "system" → SystemSettings, "app" → AppConfig (minVersion, latestVersion, checkIn, contacts).
+model Setting {
+  key         String   @id @db.VarChar(50)
+  value       Json
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("settings")
+}
+
+/// Replays the stored response for a repeated Idempotency-Key (24 h).
+model IdempotencyKey {
+  key          String   @id @db.VarChar(64)
+  userId       String?  @map("user_id") @db.Uuid
+  method       String   @db.VarChar(10)
+  path         String   @db.VarChar(300)
+  requestHash  String   @map("request_hash") @db.Char(64)
+  statusCode   Int      @map("status_code")
+  responseBody Json     @map("response_body")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("idempotency_keys")
+}
+
+model OutboxEvent {
+  id            BigInt    @id @default(autoincrement())
+  eventId       String    @unique @default(dbgenerated("gen_random_uuid()")) @map("event_id") @db.Uuid
+  aggregateType String    @map("aggregate_type") @db.VarChar(50)
+  aggregateId   String    @map("aggregate_id") @db.Uuid
+  eventType     String    @map("event_type") @db.VarChar(100) // Socket.IO event name (packages/contracts/src/realtime.ts)
+  payload       Json
+  attempts      Int       @default(0)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz(3)
+
+  @@index([publishedAt, id])
+  @@map("outbox_events")
+}
+
+model AuditLog {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  action        AuditAction
+  resource      AuditResource
+  resourceId    String        @map("resource_id") @db.VarChar(64)
+  resourceLabel String?       @map("resource_label") @db.VarChar(200) // AuditLog.entityLabel in the API
+  performedById String        @map("performed_by_id") @db.Uuid
+  changes       Json?
+  ipAddress     String?       @map("ip_address") @db.Inet
+  userAgent     String?       @map("user_agent") @db.VarChar(500)
+  correlationId String?       @map("correlation_id") @db.VarChar(64)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  performedBy User @relation(fields: [performedById], references: [id], onDelete: Restrict)
+
+  @@index([resource, resourceId, createdAt(sort: Desc)])
+  @@index([performedById, createdAt(sort: Desc)])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

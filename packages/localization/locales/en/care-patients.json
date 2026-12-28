@@ -1,0 +1,33 @@
+{
+  "title": "My patients",
+  "subtitle": "Only patients assigned to you",
+  "search": "Search by name or patient ID",
+  "alert": "Alert",
+  "meta": "{{age}} · {{gender}} · {{code}} · {{area}}",
+  "planActive": "Care plan active",
+  "noPlan": "No active plan",
+  "next": "Next: {{when}}",
+  "empty": "No patients assigned yet",
+  "emptyBody": "Admin assigns patients after approval. They'll appear here.",
+  "emptySearch": "No patients match your search",
+  "profile": {
+    "title": "Patient",
+    "meta": "{{age}} years · {{gender}} · {{code}}",
+    "tabs": {
+      "overview": "Overview",
+      "plan": "Care plan",
+      "visits": "Visits"
+    },
+    "knowBefore": "Know before you go",
+    "address": "Address",
+    "blood": "Blood group",
+    "emergencyContact": "Emergency contact",
+    "call": "Call {{name}}",
+    "team": "Care team",
+    "directions": "Get directions",
+    "ongoing": "ongoing",
+    "doctorNotes": "Doctor's instructions",
+    "noPlan": "No active care plan right now.",
+    "noVisits": "No visits yet."
+  }
+}

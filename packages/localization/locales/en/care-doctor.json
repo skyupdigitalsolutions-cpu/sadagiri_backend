@@ -1,0 +1,111 @@
+{
+  "emergency": {
+    "badge": "Emergency · {{time}}",
+    "title": "{{name}} — {{what}}",
+    "by": "Reported by {{name}}, {{role}} · {{area}}",
+    "call": "Call {{name}}",
+    "view": "View report"
+  },
+  "actions": {
+    "record": "Record visit",
+    "recordSub": "Notes and follow-up",
+    "upload": "Upload prescription",
+    "uploadSub": "Scan or pick a file"
+  },
+  "rx": {
+    "title": "Upload prescription",
+    "fixTitle": "Correct prescription",
+    "thisMonth": "{{count}} this month",
+    "pending": "{{count}} pending",
+    "toFix": "{{count}} to fix",
+    "scan": "Scan prescription",
+    "scanHint": "Opens the camera with a page guide",
+    "pickFile": "Pick a file instead",
+    "preview": "Prescription preview",
+    "cropped": "Cropped to the page",
+    "fileAdded": "File added",
+    "retake": "Retake",
+    "feedback": "Needs correction · {{name}}, Admin",
+    "trustedNote": "You're a trusted publisher: this goes straight to the family. Admin still sees it.",
+    "reviewNote": "Admin checks the document, patient, date and medicines before the family sees it.",
+    "publish": "Publish prescription",
+    "send": "Send for approval",
+    "resend": "Send corrected prescription",
+    "queue": "Prescription · {{name}}",
+    "queueFix": "Corrected prescription · {{name}}",
+    "doneTitle": "Sent for approval",
+    "doneBody": "Admin will check it shortly. You'll be notified when it's approved.",
+    "donePublished": "Prescription published",
+    "donePublishedBody": "The family can see it now.",
+    "doneQueued": "Saved on this phone",
+    "doneQueuedBody": "You're offline. It will be sent automatically when you're back online.",
+    "seeAll": "See my prescriptions",
+    "home": "Back to home",
+    "yours": "Your prescriptions"
+  },
+  "today": {
+    "title": "Today’s patient visits",
+    "count_one": "1 visit",
+    "count_other": "{{count}} visits",
+    "emptyTitle": "No visits today",
+    "emptyBody": "Admin will schedule your patient visits here."
+  },
+  "upcoming": {
+    "title": "Coming up"
+  },
+  "record": {
+    "title": "Record visit",
+    "doctor": "Doctor",
+    "save": "Save visit record",
+    "saved": "Visit record saved",
+    "queued": "Saved on this phone — it will send when you're back online",
+    "queue": "Visit record · {{name}}",
+    "rxTitle": "Upload the prescription now?",
+    "rxBody": "A prescription is needed after every doctor visit and whenever medication changes.",
+    "rxYes": "Upload prescription",
+    "rxLater": "Later"
+  },
+  "fields": {
+    "patient": "Patient",
+    "patientPh": "Choose the patient",
+    "patientHint": "Only patients assigned to you are listed",
+    "date": "Date",
+    "time": "Time",
+    "reason": "Reason for visit",
+    "reasonPh": "e.g. Review left-arm redness",
+    "notes": "Notes and observations",
+    "notesPh": "Findings, advice given, changes to the care plan…",
+    "followUp": "Follow-up date",
+    "attachments": "Attachments",
+    "attachmentsHint": "optional, up to 5",
+    "attach": "Attach",
+    "medication": "Medication details",
+    "medicationPh": "Tab Amlodipine 5 mg — 1 tablet once daily after breakfast.",
+    "medicationHint": "Name, strength, dose, timing and duration for each medicine",
+    "rxDate": "Date of prescription"
+  },
+  "list": {
+    "title": "My prescriptions",
+    "filters": {
+      "all": "All",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Needs correction"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Needs correction"
+    },
+    "when": "Prescribed {{date}} · uploaded {{uploaded}}",
+    "needsCorrection": "Needs correction · {{name}}, Admin",
+    "fix": "Correct & resubmit",
+    "published": "Published directly",
+    "empty": {
+      "all": "No prescriptions yet",
+      "pending": "Nothing waiting for approval",
+      "approved": "No approved prescriptions yet",
+      "rejected": "Nothing to correct"
+    }
+  }
+}

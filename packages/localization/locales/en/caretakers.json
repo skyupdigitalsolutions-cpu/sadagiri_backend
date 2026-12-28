@@ -1,0 +1,117 @@
+{
+  "title": "Care team",
+  "subtitle": "{{total}} caretakers, nurses and doctors",
+  "add": "Add care team member",
+  "pendingBanner_one": "{{count}} registration is waiting for approval",
+  "pendingBanner_other": "{{count}} registrations are waiting for approval",
+  "reviewNow": "Review now",
+  "searchPlaceholder": "Search by name or mobile",
+  "filters": {
+    "status": "Status",
+    "designation": "Role"
+  },
+  "columns": {
+    "name": "Name",
+    "designation": "Role",
+    "mobile": "Mobile",
+    "patients": "Patients",
+    "status": "Status",
+    "registered": "Registered"
+  },
+  "actions": {
+    "more": "More actions for {{name}}",
+    "view": "View profile",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate"
+  },
+  "empty": {
+    "title": "No care team members yet",
+    "body": "Add caretakers, nurses and doctors so you can assign them to patients."
+  },
+  "patientsCount_one": "{{count}} patient",
+  "patientsCount_other": "{{count}} patients",
+  "toast": {
+    "approve": "{{name}} has been approved and notified",
+    "reject": "{{name}}’s registration was rejected",
+    "deactivate": "{{name}} has been deactivated",
+    "reactivate": "{{name}} is active again"
+  },
+  "confirm": {
+    "approveTitle": "Approve registration?",
+    "approveBody": "<b>{{name}}</b> will be able to sign in as a {{role}} and receive visit assignments.",
+    "rejectTitle": "Reject registration?",
+    "rejectBody": "<b>{{name}}</b> will be told their registration was not approved, with your reason.",
+    "reasonLabel": "Reason (shared with the applicant)",
+    "deactivateTitle": "Deactivate this account?",
+    "deactivateBody": "<b>{{name}}</b> will be signed out and won’t be able to sign in. Their upcoming visits must be reassigned.",
+    "reactivateTitle": "Reactivate this account?",
+    "reactivateBody": "<b>{{name}}</b> will be able to sign in again."
+  },
+  "profile": {
+    "mobile": "Mobile",
+    "email": "Email",
+    "address": "Address",
+    "govId": "Government ID",
+    "govIdMasked": "{{type}} ending {{last}}",
+    "qualification": "Qualification",
+    "registration": "Specialisation · Registration",
+    "joined": "Joined {{date}}",
+    "rejected": "Rejected: {{reason}}",
+    "schedule": "View schedule",
+    "details": "Details",
+    "assigned": "Assigned patients",
+    "noPatients": "No patients assigned yet",
+    "nextVisit": "Next visit {{when}}",
+    "recentVisits": "Recent visits",
+    "noVisits": "No visits in the last 7 days"
+  },
+  "govId": {
+    "aadhaar": "Aadhaar",
+    "pan": "PAN",
+    "driving_licence": "Driving licence"
+  },
+  "stats": {
+    "visits": "Visits this month",
+    "onTime": "On-time check-in",
+    "approval": "Updates approved first time",
+    "patients": "Patients assigned"
+  },
+  "form": {
+    "title": "Add care team member",
+    "subtitle": "They’ll get an SMS with sign-in details once saved.",
+    "created": "{{name}} has been added",
+    "passwordSent": "A temporary password was sent by SMS.",
+    "sections": {
+      "role": "Role",
+      "personal": "Personal details",
+      "identity": "Identity verification",
+      "professional": "Professional details",
+      "access": "Sign-in access"
+    },
+    "designation": "Role",
+    "name": "Full name",
+    "namePlaceholder": "e.g. Priya Sharma",
+    "mobile": "Mobile number",
+    "email": "Email",
+    "address": "Home address",
+    "addressPlaceholder": "House no., street, area, city, PIN",
+    "identityHint": "Needed to verify everyone who visits patients at home. Only the last 4 digits are shown later.",
+    "govIdType": "ID type",
+    "govIdNumber": "ID number",
+    "photo": "Profile photo",
+    "photoHint": "JPEG or PNG, up to 5 MB",
+    "idDocument": "ID document",
+    "idHint": "JPEG, PNG or PDF, up to 10 MB",
+    "qualification": "Qualification",
+    "qualificationPlaceholder": "e.g. GNM Nursing, Certified Home Care Aide",
+    "specialization": "Specialisation",
+    "specializationPlaceholder": "e.g. General Medicine",
+    "registration": "Medical registration number",
+    "autoPassword": "Generate a password automatically",
+    "autoPasswordHint": "We’ll send a temporary password by SMS. They must change it on first sign-in.",
+    "password": "Password",
+    "passwordHint": "8+ characters with uppercase, lowercase, a number and a symbol",
+    "submit": "Add member",
+    "creating": "Adding…"
+  }
+}

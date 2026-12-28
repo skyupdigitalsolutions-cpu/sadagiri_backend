@@ -1,0 +1,21 @@
+{
+  "title": "Care timeline",
+  "subtitle_one": "{{count}} approved update for {{patient}}",
+  "subtitle_other": "{{count}} approved updates for {{patient}}",
+  "subtitleLoading": "Approved updates from the care team",
+  "listLabel": "Care updates, newest first",
+  "updateTitle": "Care update",
+  "allCategories": "All task categories",
+  "nCategories_one": "{{count}} category",
+  "nCategories_other": "{{count}} categories",
+  "categoryLabel": "Task category",
+  "empty": "No care updates available yet. Updates will appear here as the care team reports and admin approves them.",
+  "emptyFiltered": "No records found for the selected date range. Try a different period.",
+  "loadFailed": "We’re having trouble loading care updates. Please try refreshing.",
+  "card": {
+    "tasks": "Tasks completed",
+    "notes": "Caretaker notes",
+    "vitals": "Vitals recorded",
+    "concern": "Concern noted"
+  }
+}

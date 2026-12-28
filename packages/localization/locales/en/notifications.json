@@ -1,0 +1,19 @@
+{
+  "title": "Notifications",
+  "unreadCount_one": "{{count}} unread",
+  "unreadCount_other": "{{count}} unread",
+  "allRead": "You’re all caught up",
+  "markAll": "Mark all as read",
+  "tabsLabel": "Filter notifications",
+  "tabs": {
+    "all": "All",
+    "unread": "Unread",
+    "approvals": "Approvals",
+    "visits": "Visits",
+    "messages": "Messages",
+    "alerts": "Alerts"
+  },
+  "empty": "No notifications here",
+  "emptyUnread": "No unread notifications",
+  "unread": "Unread"
+}

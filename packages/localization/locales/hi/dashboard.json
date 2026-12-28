@@ -1,0 +1,79 @@
+{
+  "greeting": {
+    "morning": "सुप्रभात, {{name}}",
+    "afternoon": "नमस्ते, {{name}}",
+    "evening": "शुभ संध्या, {{name}}"
+  },
+  "subtitle": "{{date}} · {{count}} विज़िट जारी",
+  "criticalBanner": {
+    "title": "गंभीर: {{patient}} — {{title}}",
+    "meta": "{{by}} ने रिपोर्ट किया · {{ago}} · अभी सौंपा नहीं गया",
+    "metaAssigned": "{{by}} ने रिपोर्ट किया · {{ago}} · {{owner}} को सौंपा गया",
+    "open": "अलर्ट खोलें"
+  },
+  "stats": {
+    "totalPatients": "कुल मरीज़",
+    "totalPatientsSub": "इस महीने +{{count}}",
+    "activeCaretakers": "सक्रिय देखभालकर्ता",
+    "activeCaretakersSub": "{{count}} स्वीकृति की प्रतीक्षा में",
+    "pendingApprovals": "लंबित स्वीकृतियाँ",
+    "pendingApprovalsSub": "सबसे पुराना {{age}}",
+    "openConcerns": "खुले अलर्ट",
+    "openConcernsSub": "{{count}} गंभीर",
+    "completedToday": "आज पूरे हुए",
+    "completedTodaySub": "शेड्यूल का {{pct}}%",
+    "ongoingVisits": "जारी विज़िट",
+    "ongoingVisitsSub": "अभी चेक-इन"
+  },
+  "approvalsCard": {
+    "title_one": "{{count}} अपडेट समीक्षा की प्रतीक्षा में",
+    "title_other": "{{count}} अपडेट समीक्षा की प्रतीक्षा में",
+    "sub": "सबसे पुराना {{age}} से प्रतीक्षा में",
+    "cta": "समीक्षा करें"
+  },
+  "visitChart": {
+    "title": "विज़िट · पिछले 7 दिन",
+    "completed": "पूरी हुईं",
+    "scheduled": "निर्धारित",
+    "today": "आज",
+    "aria": "पिछले 7 दिनों की निर्धारित और पूरी हुई विज़िट",
+    "table": "तालिका के रूप में देखें",
+    "day": "दिन"
+  },
+  "approvalChart": {
+    "title": "स्वीकृतियाँ · पिछले 4 सप्ताह",
+    "approved": "स्वीकृत",
+    "rejected": "अस्वीकृत",
+    "pending": "लंबित",
+    "aria": "प्रति सप्ताह स्वीकृत, अस्वीकृत और लंबित देखभाल अपडेट"
+  },
+  "tasks": {
+    "title": "आज के काम प्रकार के अनुसार",
+    "completion": "{{pct}}% पूरा",
+    "doneLabel": "पूरा",
+    "aria": "श्रेणी के अनुसार आज के कामों का हिस्सा"
+  },
+  "now": {
+    "title": "अभी चल रहा है",
+    "openSchedule": "शेड्यूल खोलें",
+    "since": "{{name}} · {{time}} से",
+    "due": "{{name}} · {{time}} पर निर्धारित",
+    "empty": "अभी कोई विज़िट जारी नहीं है।"
+  },
+  "activity": {
+    "title": "हाल की गतिविधि",
+    "empty": "आज अभी तक कोई गतिविधि नहीं।",
+    "types": {
+      "care_update_submitted": "<b>{{actor}}</b> ने देखभाल अपडेट भेजा",
+      "care_update_approved": "<b>{{actor}}</b> ने देखभाल अपडेट स्वीकृत किया",
+      "care_update_rejected": "<b>{{actor}}</b> ने अपडेट में बदलाव माँगे",
+      "visit_checked_in": "<b>{{actor}}</b> ने विज़िट के लिए चेक-इन किया",
+      "visit_completed": "<b>{{actor}}</b> ने विज़िट पूरी की",
+      "visit_missed": "<b>{{actor}}</b> की विज़िट छूट गई",
+      "concern_reported": "<b>{{actor}}</b> ने चिंता दर्ज की",
+      "family_registered": "<b>{{actor}}</b> ने परिवार सदस्य के रूप में पंजीकरण किया",
+      "caretaker_registered": "<b>{{actor}}</b> ने देखभाल स्टाफ़ के रूप में पंजीकरण किया",
+      "prescription_uploaded": "<b>{{actor}}</b> ने पर्चा अपलोड किया"
+    }
+  }
+}

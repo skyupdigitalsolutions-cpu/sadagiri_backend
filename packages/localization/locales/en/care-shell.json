@@ -1,0 +1,122 @@
+{
+  "tabs": {
+    "Home": "Home",
+    "Patients": "Patients",
+    "Messages": "Messages",
+    "Alerts": "Alerts",
+    "Profile": "Profile"
+  },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password",
+    "weak": "Weak password",
+    "medium": "Medium password",
+    "strong": "Strong password"
+  },
+  "phone": {
+    "country": "Country code {{dial}}. Change",
+    "pick": "Choose country code"
+  },
+  "search": "Search",
+  "noMatches": "No matches",
+  "date": {
+    "pick": "Choose a date",
+    "prev": "Previous month",
+    "next": "Next month"
+  },
+  "time": {
+    "pick": "Choose a time",
+    "set": "Set time",
+    "hour": "Hour",
+    "minute": "Minute"
+  },
+  "offline": {
+    "full": "You're offline. Some features may not be available. We'll sync your data when you're back online",
+    "short": "Offline · showing saved information",
+    "lastUpdated": "Last updated {{time}}",
+    "slow": "Your connection is slow. This might take a moment...",
+    "notSavedTitle": "Not saved on this phone yet",
+    "notSavedBody": "Connect to the internet once to load this. After that it stays available offline for 7 days."
+  },
+  "sync": {
+    "waiting_one": "1 update waiting to send",
+    "waiting_other": "{{count}} updates waiting to send",
+    "syncing": "Sending {{done}} of {{total}}…",
+    "failed": "Some updates couldn't be synced. They will be sent automatically when your connection improves",
+    "done_one": "1 saved update has been sent",
+    "done_other": "{{count}} saved updates have been sent"
+  },
+  "live": {
+    "approved": "Your care update for {{name}} has been approved",
+    "rejected": "Your care update for {{name}} needs changes — tap to view feedback",
+    "visitCancelled": "A visit was cancelled. Your schedule has been updated."
+  },
+  "attach": {
+    "title": "Add a photo or file",
+    "camera": "Take photo",
+    "scan": "Scan with camera",
+    "scanHint": "Fit the document inside the frame",
+    "gallery": "Choose from gallery",
+    "file": "Choose a file",
+    "fileHint": "JPEG, PNG or PDF, up to 10 MB"
+  },
+  "media": {
+    "cameraDenied": {
+      "title": "Camera access needed",
+      "body": "Camera access is needed to take photos. Please allow camera access in your phone's Settings"
+    },
+    "photosDenied": {
+      "title": "Photo access needed",
+      "body": "Photo access is needed to choose existing photos. Please allow it in your phone's Settings"
+    },
+    "openSettings": "Open Settings",
+    "notNow": "Not now",
+    "allow": "Allow camera",
+    "captureFailed": "Couldn't take the photo. Please try again",
+    "large": {
+      "title": "Large file",
+      "body": "This file is large. We recommend using Wi-Fi to upload. Continue anyway?",
+      "continue": "Continue"
+    },
+    "close": "Close camera",
+    "flip": "Switch camera",
+    "take": "Take photo",
+    "retake": "Retake",
+    "use": "Use photo",
+    "check": "Check the photo",
+    "preview": "Photo preview",
+    "scanTitle": "Scan prescription",
+    "photoTitle": "Take a photo",
+    "scanHint": "Hold steady and fit the whole page inside the frame"
+  },
+  "queue": {
+    "title": "Offline & sync",
+    "offlineNote": "You're offline. These will be sent automatically, in order, when you're back online.",
+    "states": {
+      "queued": "Waiting",
+      "syncing": "Sending",
+      "failed": "Couldn't send",
+      "conflict": "Needs review"
+    },
+    "saved": "Saved · {{time}}",
+    "files_one": "1 photo or file",
+    "files_other": "{{count}} photos or files",
+    "attempts_one": "1 try",
+    "attempts_other": "{{count}} tries",
+    "conflict": "This was changed on the server while you were offline. The server copy wins — open it and review before sending again.",
+    "retry": "Try again",
+    "discard": "Discard",
+    "discardTitle": "Discard this update?",
+    "discardBody": "It will be removed from this phone and not sent.",
+    "empty": "Everything is synced",
+    "emptyBody": "Updates you make without signal wait here and send automatically.",
+    "syncNow": "Send now"
+  },
+  "update": {
+    "title": "Update needed",
+    "button": "Update the app"
+  },
+  "crash": {
+    "body": "Your unsent drafts are safe on this phone. Please try again."
+  }
+}

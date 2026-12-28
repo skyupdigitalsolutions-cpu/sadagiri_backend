@@ -1,0 +1,30 @@
+{
+  "name": "sadagiri_backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Family Connect by Sadagiri Health Care — API (Express, Prisma, PostgreSQL)",
+  "packageManager": "npm@10.9.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "apps/api",
+    "packages/config",
+    "packages/contracts",
+    "packages/localization",
+    "packages/validation"
+  ],
+  "scripts": {
+    "db:validate": "npm run db:validate -w @fc/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "dev:api": "npm run dev -w @fc/api",
+    "build:api": "npm run build -w @fc/api",
+    "db:generate": "npm run db:generate -w @fc/api",
+    "test": "npm run test -w @fc/api"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

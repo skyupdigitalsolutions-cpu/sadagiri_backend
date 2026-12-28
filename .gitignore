@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+*.tsbuildinfo
+.vite/
+
+# Environment files: only the committed defaults (.env.development, .env.production) and .env.example are tracked.
+.env
+.env.local
+.env.*.local
+.env.test
+.env.staging
+
+# Backend
+apps/api/src/generated/
+apps/api/storage/
+apps/api/.vitest/
+
+# Firebase app configs (EAS file variables in builds; never committed)
+google-services.json
+GoogleService-Info.plist

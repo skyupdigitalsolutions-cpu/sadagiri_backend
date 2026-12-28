@@ -1,0 +1,39 @@
+{
+  "loading": "Loading your day",
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "stats": {
+    "completed": "Completed",
+    "pending": "In progress",
+    "upcoming": "Upcoming"
+  },
+  "current": {
+    "badge": "Visit in progress",
+    "elapsed": "{{time}} elapsed",
+    "tasks": "Tasks done",
+    "tasksOf": "{{done}} of {{total}}",
+    "continue": "Continue visit"
+  },
+  "emergency": {
+    "title": "Emergency",
+    "body": "Call admin or doctor, or report an incident"
+  },
+  "needsChanges": {
+    "title_one": "1 update needs changes",
+    "title_other": "{{count}} updates need changes",
+    "action": "Correct & resubmit"
+  },
+  "today": {
+    "title": "Today’s visits",
+    "all": "All visits",
+    "emptyTitle": "No visits today",
+    "emptyBody": "Enjoy your day off. New visits will appear here when admin schedules them."
+  },
+  "links": {
+    "submissions": "My submissions",
+    "visits": "All visits"
+  }
+}

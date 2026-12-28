@@ -1,0 +1,58 @@
+{
+  "title": "Profile & settings",
+  "subtitle": "Your account, password and preferences",
+  "profile": {
+    "title": "Your profile",
+    "body": "Set up by the Sadagiri care team",
+    "name": "Full name",
+    "mobile": "Mobile number",
+    "email": "Email",
+    "relationship": "Relationship",
+    "patient": "Linked patient",
+    "since": "Member since",
+    "contactAdmin": "To change these details, please contact your administrator."
+  },
+  "password": {
+    "title": "Change password",
+    "body": "You’ll stay signed in here; other devices will be signed out.",
+    "current": "Current password",
+    "new": "New password",
+    "rules": "8–128 characters with uppercase, lowercase, a number and a special character",
+    "confirm": "Confirm new password",
+    "submit": "Change password",
+    "changed": "Password changed successfully. You’ll need to sign in again on other devices."
+  },
+  "prefs": {
+    "title": "Notifications",
+    "body": "Choose what you want to hear about",
+    "saved": "Preferences saved",
+    "careUpdates": {
+      "title": "Care update alerts",
+      "body": "When a new care update is approved"
+    },
+    "visitReminders": {
+      "title": "Visit reminders",
+      "body": "Before a visit and when it is complete"
+    },
+    "prescriptions": {
+      "title": "Prescription alerts",
+      "body": "When a new prescription is available"
+    },
+    "messages": {
+      "title": "Message notifications",
+      "body": "When the care team sends you a message"
+    },
+    "email": {
+      "title": "Email notifications",
+      "body": "Also send these to your email"
+    }
+  },
+  "language": {
+    "title": "Language",
+    "body": "Menus and messages on this device"
+  },
+  "account": {
+    "title": "Account",
+    "delete": "Want to close your account? Contact your administrator to deactivate it — family members can’t self-deactivate."
+  }
+}

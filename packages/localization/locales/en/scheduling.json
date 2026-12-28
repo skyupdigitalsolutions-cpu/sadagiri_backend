@@ -1,0 +1,76 @@
+{
+  "title": "Scheduling",
+  "subtitle": "Plan visits and keep every patient covered",
+  "add": "Schedule visit",
+  "viewLabel": "Calendar view",
+  "views": {
+    "month": "Month",
+    "week": "Week",
+    "list": "List"
+  },
+  "prev": "Previous",
+  "next": "Next",
+  "filters": {
+    "caretaker": "Care team member",
+    "allStaff": "All care team",
+    "status": "Visit status",
+    "allStatus": "All statuses"
+  },
+  "dayLabel_one": "{{date}}, {{count}} visit",
+  "dayLabel_other": "{{date}}, {{count}} visits",
+  "visitsCount_one": "{{count}} visit",
+  "visitsCount_other": "{{count}} visits",
+  "missedCount_one": "{{count}} missed",
+  "missedCount_other": "{{count}} missed",
+  "emptyDay": "No visits on this day",
+  "emptyRange": "No visits in this period",
+  "columns": {
+    "date": "Date",
+    "time": "Time",
+    "patient": "Patient",
+    "caretaker": "Care team",
+    "status": "Status"
+  },
+  "create": {
+    "title": "Schedule a visit",
+    "subtitle": "The caretaker gets a notification straight away.",
+    "assigned": "{{name}} · {{role}} (assigned)",
+    "overlap": "{{name}} already has a visit with {{patient}} from {{from}}–{{to}}. Choose another time or caretaker.",
+    "overlapGeneric": "{{name}} already has a visit at this time. Choose another time or caretaker.",
+    "createdMany_one": "{{count}} visit scheduled",
+    "createdMany_other": "{{count}} visits scheduled",
+    "created": "Visit scheduled for {{patient}} · {{when}}",
+    "submit": "Schedule visit",
+    "patient": "Patient",
+    "patientPlaceholder": "Search patient",
+    "caretaker": "Caretaker / nurse",
+    "caretakerPlaceholder": "Choose who will visit",
+    "noAssigned": "No one is assigned to this patient yet — anyone can be chosen.",
+    "date": "Date",
+    "start": "Start",
+    "end": "End",
+    "recurring": "Repeat this visit",
+    "recurringHint": "Create the same visit on a schedule",
+    "repeat": "Repeat",
+    "freq": {
+      "daily": "Daily",
+      "weekdays": "Weekdays",
+      "weekly": "Weekly"
+    },
+    "until": "Repeat until",
+    "notes": "Notes for the caretaker",
+    "notesPlaceholder": "Optional — e.g. bring BP machine"
+  },
+  "detail": {
+    "title": "Visit details",
+    "cancelled": "Visit cancelled. The caretaker has been notified.",
+    "cancel": "Cancel visit",
+    "openPatient": "Open patient",
+    "checkedIn": "Checked in {{time}}",
+    "checkedOut": "Checked out {{time}}",
+    "cancelTitle": "Cancel this visit?",
+    "cancelBody": "{{caretaker}} and the family of {{patient}} will be notified.",
+    "reason": "Reason for cancelling"
+  },
+  "weekTip": "Tip: choose a care team member above to see their week clearly."
+}

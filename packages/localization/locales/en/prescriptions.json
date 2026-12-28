@@ -1,0 +1,66 @@
+{
+  "title": "Prescriptions",
+  "subtitle": "Verify prescriptions before they reach the care team and family",
+  "upload": "Upload prescription",
+  "review": "Review",
+  "tabsLabel": "Filter prescriptions",
+  "searchPlaceholder": "Search patient or doctor",
+  "medicinesCount_one": "{{count}} medicine",
+  "medicinesCount_other": "{{count}} medicines",
+  "columns": {
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "medicines": "Medicines",
+    "prescribed": "Prescribed on",
+    "uploaded": "Uploaded",
+    "status": "Status"
+  },
+  "empty": {
+    "pending": "No prescriptions waiting for review",
+    "approved": "No approved prescriptions yet",
+    "rejected": "No rejected prescriptions",
+    "all": "No prescriptions yet"
+  },
+  "toast": {
+    "approve": "Prescription approved for {{patient}}",
+    "reject": "Prescription rejected. The doctor has been notified."
+  },
+  "sheet": {
+    "subtitle": "{{doctor}} · {{date}}",
+    "uploadedBy": "Uploaded by {{name}} ({{role}}) {{when}}",
+    "diagnosis": "Diagnosis",
+    "medicines": "Medicines",
+    "file": "Prescription file",
+    "approvedBy": "Approved by {{name}} {{when}}",
+    "rejectedBy": "Rejected by {{name}} {{when}}",
+    "openPatient": "Open patient profile",
+    "details": "Medication details"
+  },
+  "confirm": {
+    "approveTitle": "Approve prescription?",
+    "approveBody": "The care team and family of {{patient}} will see these medicines.",
+    "rejectTitle": "Reject prescription?",
+    "rejectBody": "{{doctor}} will be asked to upload a corrected prescription.",
+    "reason": "Reason"
+  },
+  "uploadDialog": {
+    "done": "Prescription added for {{patient}}",
+    "doctorRequired": "Choose the prescribing doctor",
+    "dateInvalid": "Date can’t be in the future",
+    "medsRequired": "Add at least one medicine",
+    "fileRequired": "Attach the prescription",
+    "title": "Upload prescription",
+    "subtitle": "Prescriptions uploaded by admins are approved straight away.",
+    "submit": "Upload",
+    "patientPlaceholder": "Search patient",
+    "doctorPlaceholder": "Choose doctor",
+    "name": "Medicine",
+    "dosage": "Dose",
+    "frequency": "When",
+    "duration": "For how long",
+    "remove": "Remove medicine",
+    "addMedicine": "Add medicine",
+    "fileHint": "Photo or scan · JPEG, PNG or PDF, up to 10 MB",
+    "notes": "Notes"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Visit schedule",
+  "subtitle": "Upcoming and past visits from the care team",
+  "viewLabel": "Schedule view",
+  "views": {
+    "calendar": "Calendar",
+    "list": "List"
+  },
+  "prevMonth": "Previous month",
+  "nextMonth": "Next month",
+  "dayLabel_one": "{{date}}, {{count}} visit",
+  "dayLabel_other": "{{date}}, {{count}} visits",
+  "visitsCount_one": "{{count}} visit",
+  "visitsCount_other": "{{count}} visits",
+  "noneOnDay": "No visits on this day",
+  "scopeLabel": "Upcoming or past",
+  "upcoming": "Upcoming",
+  "past": "Past",
+  "columns": {
+    "date": "Date",
+    "time": "Time",
+    "caretaker": "Caretaker",
+    "status": "Status",
+    "update": "Care update"
+  },
+  "viewUpdate": "View update",
+  "empty": "No visits scheduled yet. Your care team will update the schedule when a visit is planned.",
+  "loadFailed": "We’re having trouble loading the visit schedule. Please try refreshing.",
+  "privacyNote": "You see each visit’s date, time, caretaker and status. Internal notes and pending reports are not shown here."
+}

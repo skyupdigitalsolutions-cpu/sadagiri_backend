@@ -1,0 +1,61 @@
+{
+  "title": "Visits",
+  "scope": {
+    "today": "Today",
+    "week": "This week",
+    "past": "Past"
+  },
+  "search": "Search by patient name",
+  "empty": {
+    "today": "No visits today",
+    "week": "No visits scheduled this week",
+    "past": "No past visits yet",
+    "filtered": "No visits match your filters",
+    "filteredHint": "Try a different name or status."
+  },
+  "detail": {
+    "title": "Visit details",
+    "patientMeta": "{{age}} years · {{gender}} · {{code}}",
+    "profile": "Profile",
+    "status": "Status",
+    "directions": "Directions",
+    "knowBefore": "Know before you go",
+    "plan": "Care plan for this visit",
+    "taskCount_one": "1 task",
+    "taskCount_other": "{{count}} tasks",
+    "noPlan": "No active care plan. Admin will add tasks soon.",
+    "doctor": "Assigned doctor",
+    "call": "Call",
+    "missedTitle": "Missed visit",
+    "missedBody": "This visit was marked as missed. Please message admin with what happened.",
+    "cancelled": "This visit was cancelled by admin.",
+    "start": "Start visit",
+    "continue": "Continue visit",
+    "open": "Open visit",
+    "viewUpdate": "View care update",
+    "messageAdmin": "Message admin"
+  },
+  "checkin": {
+    "title": "Start visit with {{name}}?",
+    "time": "Check-in time {{time}}",
+    "confirm": "Check in and start",
+    "anyway": "Check in anyway",
+    "noGps": "Location check-in is turned off by admin.",
+    "locating": "Finding your location…",
+    "gpsIntro": "Your location is logged at check-in so admin can confirm the visit. Families never see it.",
+    "useLocation": "Use my location",
+    "denied": "Location access is needed for visit check-in. Please allow location in your phone's Settings",
+    "settings": "Open Settings",
+    "inaccurate": "Your location couldn't be determined accurately. Please make sure GPS is turned on",
+    "retry": "Try again",
+    "outsideTitle": "You seem to be away from the patient's address",
+    "outsideBody": "About {{distance}} away. You can still check in — your location is logged for admin.",
+    "inside": "You're at the patient's address.",
+    "visit": "Visit",
+    "tasks": "Care plan tasks",
+    "privacy": "Location is stored securely and visible to admin only."
+  },
+  "queue": {
+    "checkIn": "Check-in · {{name}}"
+  }
+}

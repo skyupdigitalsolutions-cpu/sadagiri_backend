@@ -1,0 +1,79 @@
+{
+  "title": "Families",
+  "subtitle": "{{total}} family members",
+  "add": "Add family member",
+  "pendingBanner_one": "{{count}} family access request pending approval",
+  "pendingBanner_other": "{{count}} family access requests pending approval",
+  "reviewNow": "Review now",
+  "searchPlaceholder": "Search by name, patient or mobile",
+  "proofAttached": "Relationship proof attached",
+  "filters": {
+    "status": "Status",
+    "relationship": "Relationship"
+  },
+  "columns": {
+    "name": "Family member",
+    "relationship": "Relationship",
+    "patient": "Linked patient",
+    "mobile": "Mobile",
+    "status": "Status",
+    "registered": "Registered"
+  },
+  "actions": {
+    "more": "More actions for {{name}}",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "viewPatient": "View patient",
+    "unlink": "Remove access"
+  },
+  "empty": {
+    "title": "No family members yet",
+    "body": "Family members appear here after they register or you add them."
+  },
+  "toast": {
+    "approve": "{{name}} can now see approved care updates",
+    "reject": "{{name}}’s request was rejected",
+    "deactivate": "{{name}} has been deactivated",
+    "reactivate": "{{name}} is active again",
+    "unlink": "{{name}}’s access was removed"
+  },
+  "confirm": {
+    "approveTitle": "Approve family access?",
+    "approveBody": "Approve access for <b>{{name}}</b> to view <b>{{patient}}</b>’s records? They will be able to see all approved care data.",
+    "rejectTitle": "Reject this request?",
+    "rejectBody": "<b>{{name}}</b> won’t get access to <b>{{patient}}</b>’s records. They’ll see your reason.",
+    "reasonLabel": "Reason (shared with the family member)",
+    "deactivateTitle": "Deactivate this family member?",
+    "deactivateBody": "<b>{{name}}</b> will be signed out and can’t sign in until reactivated.",
+    "reactivateTitle": "Reactivate this family member?",
+    "reactivateBody": "<b>{{name}}</b> will be able to see <b>{{patient}}</b>’s approved updates again.",
+    "unlinkTitle": "Remove access?",
+    "unlinkBody": "Remove <b>{{name}}</b>’s access to <b>{{patient}}</b>’s records? They will immediately lose access to all data."
+  },
+  "form": {
+    "title": "Add family member",
+    "subtitle": "Each patient can have one linked family member.",
+    "created": "{{name}} is now linked to {{patient}}",
+    "limit": "This patient already has a linked family member. Remove that access first to link someone else.",
+    "viewPatient": "View patient",
+    "sections": {
+      "patient": "Patient",
+      "member": "Family member",
+      "verification": "Verification"
+    },
+    "patientHint": "Only active patients are shown.",
+    "patient": "Patient",
+    "patientPlaceholder": "Search patient by name or ID",
+    "alreadyLinked": "Already linked to {{name}}",
+    "name": "Full name",
+    "relationship": "Relationship to patient",
+    "relationshipPlaceholder": "Choose relationship",
+    "mobile": "Mobile number",
+    "verificationHint": "We verify identity and relationship before sharing any health information.",
+    "proof": "Relationship proof",
+    "proofHint": "Ration card, birth certificate or similar · JPEG, PNG or PDF, up to 10 MB",
+    "autoPasswordHint": "We’ll send a temporary password by SMS.",
+    "submit": "Add and link",
+    "creating": "Linking…"
+  }
+}

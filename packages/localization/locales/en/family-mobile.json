@@ -1,0 +1,189 @@
+{
+  "brand": {
+    "title": "Family Connect",
+    "subtitle": "Sadagiri Health Care"
+  },
+  "tabs": {
+    "Home": "Home",
+    "Care": "Care",
+    "Visits": "Visits",
+    "Messages": "Messages",
+    "More": "More"
+  },
+  "header": {
+    "bell": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "profile": "Profile & settings"
+  },
+  "offline": {
+    "body": "You’re offline. Showing information saved on this phone."
+  },
+  "crash": "Something went wrong on this screen. Please try again.",
+  "camera": {
+    "scanTitle": "Scan document"
+  },
+  "photos": {
+    "hint": "Pinch to zoom · swipe for the next photo"
+  },
+  "login": {
+    "requestHint": "Ask for access to follow your loved one’s care",
+    "help": "Need help? Call Sadagiri Care Helpline {{phone}}"
+  },
+  "forgot": {
+    "limit": "We’ll send a 6-digit code. You can request up to 3 codes an hour.",
+    "attemptsLeft_one": "{{count}} try left",
+    "attemptsLeft_other": "{{count}} tries left",
+    "noAttempts": "Too many incorrect codes. Please request a new code.",
+    "changeNumber": "Use a different number"
+  },
+  "register": {
+    "sub": {
+      "personal": "Tell us who you are. We’ll use this number to sign you in.",
+      "identity": "We verify every family member before sharing any health information.",
+      "password": "Create a password, check your details and send your request."
+    },
+    "mobileHint": "You’ll use this number to sign in",
+    "addDoc": "Add photo or file",
+    "added": "Added",
+    "replace": "Replace",
+    "docsPrivacy": "Documents are encrypted and seen only by the Sadagiri admin team for verification.",
+    "oneFamily": "Each patient can have one linked family member. If the patient you care for is already linked, please contact the care team.",
+    "summary": "Your request",
+    "edit": "Edit",
+    "documents": "Documents",
+    "documentsCount_one": "{{count}} document attached",
+    "documentsCount_other": "{{count}} documents attached",
+    "uploading": "Uploading documents securely…"
+  },
+  "pending": {
+    "leave": "Back to sign in",
+    "pending_approval": {
+      "title": "Request submitted",
+      "body": "Your access request has been submitted. You’ll be notified once the care team approves it.",
+      "bodyPatient": "Thank you, {{name}}. The care team is checking your request to follow {{patient}}’s care. You’ll be notified once it’s approved."
+    },
+    "approved": {
+      "title": "You’re approved",
+      "body": "Your account has been approved. You can now sign in and follow your loved one’s care."
+    },
+    "rejected": {
+      "title": "Request not approved",
+      "body": "Your registration could not be approved. Please contact the care team for details."
+    },
+    "reasonTitle": "Reason from the care team",
+    "steps": {
+      "submitted": "Request submitted",
+      "check": "Care team verification",
+      "checkMeta": "Usually within 1 working day",
+      "checkDone": "Verified",
+      "follow": "Follow care updates",
+      "followMeta": "Visits, care updates, prescriptions and messages"
+    },
+    "pull": "We check for updates automatically. Pull down to check now.",
+    "signIn": "Sign in",
+    "callHelpline": "Call the care helpline",
+    "notFoundTitle": "We couldn’t find this request",
+    "notFoundBody": "It may have been withdrawn. Please sign in or submit a new request."
+  },
+  "home": {
+    "visits": "visits",
+    "visitsRing": "{{done}} of {{total}} visits completed this month",
+    "startedAt": "Visit started {{time}}",
+    "then": "Then {{when}} with {{name}}",
+    "noUpdatesTitle": "No care updates yet",
+    "vitalsTrend": "Vitals · last approved updates"
+  },
+  "timeline": {
+    "count_one": "{{count}} approved update",
+    "count_other": "{{count}} approved updates",
+    "filtersN_one": "Filters · {{count}}",
+    "filtersN_other": "Filters · {{count}}",
+    "filterTitle": "Filter updates",
+    "reset": "Reset",
+    "new": "NEW",
+    "approved": "Approved by the care team",
+    "open": "View",
+    "noMatchTitle": "No matching updates"
+  },
+  "update": {
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "duration": "Duration",
+    "tasksDone": "{{done}} of {{total}} done",
+    "photos_one": "{{count}} photo",
+    "photos_other": "{{count}} photos",
+    "reviewed": "Reviewed by the care team · {{when}}",
+    "message": "Message {{name}}"
+  },
+  "visits": {
+    "title": "Visits",
+    "subtitle": "Times shown in IST",
+    "emptyTitle": "No visits yet",
+    "hasUpdate": "Update",
+    "updateReady": "Ready to view",
+    "updatePending": "Being reviewed",
+    "groups": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "nextWeek": "Next week",
+      "lastWeek": "Last week"
+    }
+  },
+  "messages": {
+    "emptyTitle": "No conversations yet",
+    "emptyBody": "Start a conversation with your loved one’s nurse, caretaker or doctor.",
+    "offline": "You’re offline. Your message will need to be sent when you’re back online.",
+    "attachment": "Attachment {{n}}"
+  },
+  "more": {
+    "careInfo": "Care information",
+    "account": "Account",
+    "records": "Medical records",
+    "reports": "Care reports",
+    "relationOf": "{{relation}} of {{name}}",
+    "active": "Active account",
+    "helpline": "Call Sadagiri Care Helpline",
+    "helplineHours": "9 AM–6 PM, Mon–Sat",
+    "version": "Family Connect · version {{version}}"
+  },
+  "rx": {
+    "emptyTitle": "No prescriptions yet"
+  },
+  "records": {
+    "all": "All",
+    "emptyTitle": "No records yet",
+    "noMatch": "No documents match your search"
+  },
+  "viewer": {
+    "open": "Open",
+    "pdfBody": "This document opens in your phone’s PDF viewer. You can also save it or share it.",
+    "zoomHint": "Pinch to zoom",
+    "private": "Download links expire after 5 minutes to keep records private."
+  },
+  "team": {
+    "emptyTitle": "No care team yet"
+  },
+  "reports": {
+    "quick": {
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "month": "This month",
+      "last90": "Last 3 months"
+    },
+    "completion": "Visits completed",
+    "showAll": "Show all {{count}} updates",
+    "noDataTitle": "Nothing in this period"
+  },
+  "notifications": {
+    "emptyTitle": "No notifications yet"
+  },
+  "profile": {
+    "security": "Security",
+    "phoneAlerts": "Phone notifications",
+    "phoneAlertsOn": "Allowed on this phone",
+    "phoneAlertsOff": "Turned off · tap to open phone settings",
+    "phoneAlertsApp": "Manage in phone settings",
+    "languageNote": "Messages from the care team stay in the language they were written in."
+  }
+}

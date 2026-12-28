@@ -1,0 +1,95 @@
+{
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "menu": "Menu",
+  "homeLink": "Family Connect home",
+  "caringFor": "Caring for",
+  "unreadMessages_one": "{{count}} unread message",
+  "unreadMessages_other": "{{count}} unread messages",
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "timeline": "Care timeline",
+    "visits": "Visits",
+    "prescriptions": "Prescriptions",
+    "records": "Records",
+    "messages": "Messages",
+    "reports": "Reports",
+    "careTeam": "Care team",
+    "notifications": "Notifications",
+    "profile": "Profile & settings"
+  },
+  "footer": {
+    "label": "Support",
+    "copyright": "© {{year}} Sadagiri Health Care",
+    "helpline": "Helpline +91 80123 45678",
+    "careTeam": "Your care team",
+    "support": "Email support",
+    "privacy": "Privacy"
+  },
+  "signOut": {
+    "title": "Sign out?",
+    "body": "Are you sure you want to sign out?",
+    "confirm": "Sign out"
+  },
+  "live": {
+    "careUpdate": "A new care update is available",
+    "visitScheduled": "A new visit has been scheduled",
+    "prescription": "A new prescription is available"
+  },
+  "loadFailed": "We’re having trouble loading this information. Please try refreshing.",
+  "downloadFailed": "Couldn’t download the file. Please check your connection and try again.",
+  "viewerFailed": "We couldn’t open this file. Please try downloading it instead.",
+  "noResultsRange": "No records found for the selected date range. Try a different period.",
+  "filters": "Filters",
+  "filtersActive": "Filters applied",
+  "readMore": "Read more",
+  "readLess": "Show less",
+  "loadMore": "Load more",
+  "loadingMore": "Loading…",
+  "endOfList": "You’ve reached the end",
+  "view": "View",
+  "download": "Download",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "photo": "Photo",
+  "openPhoto": "Open photo {{caption}}",
+  "photoOf": "{{n}} of {{total}}",
+  "date": {
+    "range": "Date range",
+    "from": "From",
+    "to": "To",
+    "pick": "Select date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "clear": "Clear",
+    "presets": {
+      "all": "All time",
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "last30": "Last 30 days",
+      "last90": "Last 3 months",
+      "year": "This year",
+      "custom": "Custom"
+    }
+  },
+  "vitals": {
+    "title": "Vitals recorded",
+    "temperatureF": "Temperature",
+    "systolic": "Blood pressure",
+    "pulse": "Pulse",
+    "spo2": "SpO₂",
+    "bloodSugar": "Blood sugar",
+    "weightKg": "Weight"
+  },
+  "vitalsUnit": {
+    "temperatureF": "°F",
+    "systolic": "mmHg",
+    "pulse": "bpm",
+    "spo2": "%",
+    "bloodSugar": "mg/dL",
+    "weightKg": "kg"
+  }
+}

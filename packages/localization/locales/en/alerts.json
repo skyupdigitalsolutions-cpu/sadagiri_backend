@@ -1,0 +1,55 @@
+{
+  "title": "Alerts",
+  "subtitle": "Concerns raised by the care team and missed-visit warnings",
+  "urgentBanner_one": "{{count}} critical or high alert needs immediate attention",
+  "urgentBanner_other": "{{count}} critical or high alerts need immediate attention",
+  "showCritical": "Show critical",
+  "searchPlaceholder": "Search patient or concern",
+  "filters": {
+    "severity": "Severity",
+    "status": "Status",
+    "active": "Needs action"
+  },
+  "columns": {
+    "severity": "Severity",
+    "patient": "Patient",
+    "description": "Concern",
+    "reporter": "Reported by",
+    "status": "Status",
+    "reported": "Reported"
+  },
+  "status": {
+    "open": "Open",
+    "assigned": "Assigned",
+    "in_progress": "In progress",
+    "resolved": "Resolved",
+    "closed": "Closed"
+  },
+  "empty": {
+    "title": "No alerts need action",
+    "body": "When a caretaker reports a concern it shows up here."
+  },
+  "sheet": {
+    "assigned": "Alert assigned",
+    "statusChanged": "Alert updated",
+    "patient": "Patient",
+    "caretaker": "Caretaker",
+    "carePlan": "Care plan",
+    "reported": "Reported",
+    "assign": "Assign",
+    "assignTo": "Assign to",
+    "notePlaceholder": "Add a note (optional)",
+    "note": "Note",
+    "status": "Status",
+    "resolution": "Resolution notes",
+    "resolutionPlaceholder": "What was done and the outcome",
+    "updateStatus": "Update status",
+    "timeline": "Timeline"
+  },
+  "timeline": {
+    "reported": "{{name}} reported this concern",
+    "assigned": "{{name}} assigned it",
+    "status_changed": "{{name}} changed status to {{status}}",
+    "note": "{{name}} added a note"
+  }
+}

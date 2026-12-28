@@ -1,0 +1,18 @@
+{
+  "title": "Medical records",
+  "subtitle": "Reports and documents shared by the care team",
+  "listLabel": "Medical records",
+  "search": "Search by document name",
+  "typeLabel": "Document type",
+  "allTypes": "All document types",
+  "types": {
+    "lab_report": "Lab report",
+    "discharge_summary": "Discharge summary",
+    "care_plan": "Care plan",
+    "other": "Other"
+  },
+  "uploadedBy": "Uploaded by",
+  "uploaded": "Date · size",
+  "empty": "No medical records available yet. Records will appear here as your care team uploads them.",
+  "loadFailed": "We’re having trouble loading records. Please try refreshing."
+}

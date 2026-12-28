@@ -1,0 +1,146 @@
+{
+  "brand": {
+    "title": "Sadagiri Care Team",
+    "subtitle": "For caretakers, nurses and doctors"
+  },
+  "fields": {
+    "mobile": "Mobile number",
+    "password": "Password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "fullName": "Full name",
+    "address": "Address",
+    "govId": "Government ID",
+    "govIdNumber": "ID number",
+    "registrationNumber": "Medical registration number",
+    "specialization": "Specialisation",
+    "clinic": "Clinic or hospital",
+    "qualification": "Qualification",
+    "experience": "Experience"
+  },
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Sign in with your mobile number",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "submit": "Sign in",
+    "newHere": "New here?",
+    "register": "Register",
+    "help": "Help: Sadagiri Care Helpline · {{phone}}",
+    "passwordChanged": "Password changed. Please sign in with your new password.",
+    "expired": "Please sign in again to continue",
+    "locked": "Too many login attempts. Try again after 30 minutes",
+    "notStaff": "This sign-in is for caretakers, nurses and doctors. Family members use the Family Connect app."
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "progress": "Step {{step}} of 3",
+    "mobileTitle": "Reset your password",
+    "mobileBody": "We'll send a 6-digit code to your mobile. It expires in 10 minutes.",
+    "limit": "Max 3 code requests per hour",
+    "send": "Send code",
+    "otpTitle": "Enter the code",
+    "otpBody": "Sent to {{mobile}} · filled in automatically from SMS",
+    "otpLabel": "6-digit code",
+    "resendIn": "Resend code in {{time}}",
+    "resend": "Resend code",
+    "attempts_one": "1 attempt left",
+    "attempts_other": "{{count}} attempts left",
+    "wrongCode_one": "Incorrect code. 1 attempt left.",
+    "wrongCode_other": "Incorrect code. {{count}} attempts left.",
+    "noAttempts": "Too many incorrect codes. Please request a new code.",
+    "verify": "Verify",
+    "changeNumber": "Change number",
+    "newTitle": "New password",
+    "newBody": "Other devices will be signed out.",
+    "update": "Update password"
+  },
+  "roles": {
+    "caretaker": "Caretaker",
+    "caretakerSub": "Daily personal care, meals and mobility support",
+    "nurse": "Nurse",
+    "nurseSub": "Vitals, medication support and clinical care",
+    "doctor": "Doctor",
+    "doctorSub": "Visits, prescriptions and care plan advice"
+  },
+  "govId": {
+    "aadhaar": "Aadhaar",
+    "pan": "PAN",
+    "driving_licence": "Licence"
+  },
+  "register": {
+    "title": "Register",
+    "stepOf": "Step {{step}} of {{total}}",
+    "step1": {
+      "title": "Register as",
+      "sub": "Choose your role. You'll see the right fields next."
+    },
+    "step2": {
+      "title": "Your details",
+      "sub": "Used by Sadagiri to verify you. Your ID is never shown to families."
+    },
+    "step3": {
+      "title": "Professional details",
+      "sub": "Helps admin match you with the right patients."
+    },
+    "step4": {
+      "title": "Review and submit",
+      "sub": "Check everything before sending it for approval."
+    },
+    "approvalNote": "Admin approves every registration before you can sign in. This usually takes one working day.",
+    "photo": "Your photo",
+    "photoHint": "Optional · helps families recognise you",
+    "change": "Change",
+    "addressPh": "House number, street, area, city and PIN code",
+    "idHint": "Encrypted. Admin sees only the last 4 digits.",
+    "idAdded": "ID photo added",
+    "addId": "Add ID photo or file",
+    "retake": "Retake",
+    "registeringAs": "Registering as {{role}}",
+    "specPh": "e.g. Geriatrics, General medicine",
+    "councilNote": "Admin checks your registration number with the medical council before approval.",
+    "qualPhNurse": "e.g. B.Sc Nursing, GNM",
+    "qualPhCare": "e.g. GDA certificate",
+    "expPh": "e.g. 3 years in home care",
+    "edit": "Edit",
+    "idDoc": "ID document",
+    "added": "Added",
+    "notAdded": "Not added",
+    "consent": "By submitting, you confirm these details are correct. Your ID is encrypted; admin sees only its last 4 digits.",
+    "uploading": "Uploading your documents…",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit for approval"
+  },
+  "pending": {
+    "signOut": "Sign out",
+    "pending_approval": {
+      "title": "Your account is under review",
+      "body": "Sadagiri admin is checking your details. You'll get a notification as soon as you're approved.",
+      "bodyName": "Thanks {{name}}! Sadagiri admin is checking your details. You'll get a notification as soon as you're approved."
+    },
+    "approved": {
+      "title": "You're approved!",
+      "body": "Your account has been approved. You can now sign in"
+    },
+    "rejected": {
+      "title": "Registration not approved",
+      "body": "Your registration could not be approved."
+    },
+    "reasonTitle": "Reason from Sadagiri",
+    "steps": {
+      "submitted": "Request submitted",
+      "check": "ID and qualification check",
+      "checkMeta": "In progress · usually within 1 working day",
+      "checkDone": "Completed",
+      "patients": "Patients assigned to you",
+      "patientsMeta": "Admin assigns patients after approval"
+    },
+    "pull": "Pull down to check again",
+    "signIn": "Sign in now",
+    "callHelpline": "Call Sadagiri Care Helpline",
+    "notFoundTitle": "We couldn't find this registration",
+    "notFoundBody": "It may have been removed. Please register again or call the helpline.",
+    "backToSignIn": "Back to sign in"
+  }
+}

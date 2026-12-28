@@ -1,0 +1,20 @@
+{
+  "title": "Messages",
+  "subtitle": "With admin and patient families",
+  "unread_one": "1 unread",
+  "unread_other": "{{count}} unread",
+  "about": "About {{name}}",
+  "you": "You",
+  "noMessages": "No messages yet",
+  "empty": "No conversations yet",
+  "emptyBody": "Admin and families can message you here.",
+  "typing": "{{name}} is typing…",
+  "placeholder": "Type a message",
+  "attach": "Attach a photo or file",
+  "send": "Send message",
+  "sending": "Sending…",
+  "read": "Read",
+  "delivered": "Delivered",
+  "offline": "You're offline. Messages send when you're back online — please try again then.",
+  "rateLimited": "You're sending messages too quickly. Please wait a moment."
+}

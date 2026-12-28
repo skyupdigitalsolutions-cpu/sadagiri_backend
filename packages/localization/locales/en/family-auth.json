@@ -1,0 +1,110 @@
+{
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Sign in to follow your loved one’s care",
+    "mobile": "Mobile number",
+    "country": "Country code",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "show": "Show password",
+    "hide": "Hide password",
+    "remember": "Remember me on this device",
+    "submit": "Sign in",
+    "signingIn": "Signing in…",
+    "noAccount": "New here?",
+    "requestAccess": "Request access",
+    "secure": "Your information is encrypted and only visible to you.",
+    "notFamily": "This sign-in is for family members. Care team and admin staff use their own apps.",
+    "demoHint": "Demo: 90000 00010 · Family@123 (pending: …011, deactivated: …012, rejected: …013). OTP: 123456",
+    "banner": {
+      "expired": "Your session has expired. Please sign in again.",
+      "revoked": "Your access to this patient’s records has been removed. Please contact admin.",
+      "registered": "Your access request has been submitted."
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "Incorrect mobile number or password. Please try again",
+      "PENDING_APPROVAL": "Your account is pending approval. You’ll be notified once approved",
+      "ACCOUNT_DEACTIVATED": "Your account has been deactivated. Please contact your administrator",
+      "ACCOUNT_REJECTED": "Your registration could not be approved. Please contact admin for details",
+      "ACCOUNT_LOCKED": "Too many login attempts. Your account is temporarily locked. Please try again after 30 minutes or contact admin"
+    }
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "step1": "Enter the mobile number you registered with. We’ll send you a 6-digit code.",
+    "step2": "Enter the 6-digit code we sent to {{mobile}}. It expires in 10 minutes.",
+    "step3": "Choose a new password.",
+    "sendCode": "Send code",
+    "sending": "Sending…",
+    "otp": "Verification code",
+    "verify": "Verify code",
+    "verifying": "Verifying…",
+    "resend": "Resend code",
+    "resendIn": "Resend code in {{seconds}} s",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordRules": "8–128 characters with uppercase, lowercase, a number and a special character",
+    "reset": "Change password",
+    "resetting": "Changing…",
+    "done": "Password changed. Please sign in with your new password.",
+    "backToLogin": "Back to sign in",
+    "errors": {
+      "INVALID_OTP": "Incorrect verification code. Please check and try again",
+      "OTP_EXPIRED": "This verification code has expired. Please request a new one",
+      "OTP_LIMIT": "Too many code requests. Please wait an hour before trying again",
+      "RATE_LIMITED": "Too many code requests. Please wait an hour before trying again"
+    }
+  },
+  "strength": {
+    "weak": "Weak",
+    "medium": "Medium",
+    "strong": "Strong"
+  },
+  "register": {
+    "title": "Request access",
+    "subtitle": "The care team will verify your details before you can see any information.",
+    "progress": "Step {{n}} of {{total}}",
+    "steps": {
+      "personal": "Personal details",
+      "identity": "Identity",
+      "patient": "Patient link",
+      "password": "Password"
+    },
+    "fullName": "Full name",
+    "email": "Email",
+    "relationship": "Relationship to patient",
+    "relationshipPlaceholder": "Choose relationship",
+    "idType": "Government ID type",
+    "idTypes": {
+      "aadhaar": "Aadhaar",
+      "pan": "PAN",
+      "driving_licence": "Driving Licence"
+    },
+    "idNumber": {
+      "aadhaar": "Aadhaar number",
+      "pan": "PAN number",
+      "driving_licence": "Driving licence number"
+    },
+    "idDoc": "ID document",
+    "proof": "Proof of relationship",
+    "proofHint": "For example a ration card, birth certificate or marriage certificate",
+    "docHint": "JPEG, PNG or PDF, up to 10 MB",
+    "removeFile": "Remove {{name}}",
+    "privacy": "Your ID number is encrypted. Only the last 4 digits are visible to Sadagiri staff, and your documents are used only to verify your access.",
+    "patientIntro": "Search for the patient you care for. Each patient can have one linked family member.",
+    "patient": "Patient",
+    "patientPlaceholder": "Type the patient’s name",
+    "patientHint": "Type at least 2 letters",
+    "noPatients": "No patients found. Check the spelling or contact the care team.",
+    "alreadyLinked": "Already linked",
+    "age": "Age {{age}}",
+    "change": "Change",
+    "password": "Create a password",
+    "confirm": "Confirm password",
+    "submit": "Submit request",
+    "submitting": "Submitting…",
+    "haveAccount": "Already have an account?",
+    "doneTitle": "Request submitted",
+    "doneBody": "Your access request has been submitted. You’ll be notified once admin approves it."
+  }
+}

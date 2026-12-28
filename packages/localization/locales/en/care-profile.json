@@ -1,0 +1,76 @@
+{
+  "title": "Profile",
+  "approvedOn": "Approved {{date}}",
+  "stats": {
+    "visits": "Visits this month",
+    "approved": "Updates approved",
+    "records": "Records",
+    "patients": "Patients"
+  },
+  "details": "Your details",
+  "fields": {
+    "mobile": "Mobile",
+    "address": "Address",
+    "qualification": "Qualification",
+    "experience": "Experience",
+    "specialization": "Specialisation",
+    "registration": "Registration no.",
+    "clinic": "Clinic",
+    "govId": "Government ID"
+  },
+  "settings": "Settings",
+  "rows": {
+    "language": "Language",
+    "notifications": "Notifications",
+    "notificationsOn": "On",
+    "notificationsOff": "Off — tap to turn on in Settings",
+    "notificationsApp": "In-app notifications",
+    "password": "Change password",
+    "sync": "Offline & sync",
+    "syncWaiting_one": "1 update waiting",
+    "syncWaiting_other": "{{count}} updates waiting",
+    "syncDone": "Everything is synced",
+    "submissions": "My submissions",
+    "prescriptions": "My prescriptions",
+    "help": "Help & support"
+  },
+  "notificationsDenied": "Turn on notifications so you don't miss important updates. Go to Settings to enable",
+  "languageNote": "New screens are in English while translations are being added.",
+  "version": "Sadagiri Care Team · version {{version}} ({{build}})",
+  "signOut": {
+    "button": "Sign out",
+    "title": "Are you sure you want to sign out?",
+    "body": "Unsent drafts stay on this phone and sync when you sign in again.",
+    "bodyQueue_one": "1 update hasn't been sent yet. It stays on this phone and syncs when you sign in again.",
+    "bodyQueue_other": "{{count}} updates haven't been sent yet. They stay on this phone and sync when you sign in again.",
+    "confirm": "Sign out"
+  },
+  "change": {
+    "link": "Request a change",
+    "title": "Request a change",
+    "sub": "Admin approves changes before they show on your profile.",
+    "fields": {
+      "mobile": "Mobile",
+      "address": "Address",
+      "qualification": "Qualification",
+      "photo": "Photo"
+    },
+    "new": {
+      "address": "New address",
+      "qualification": "New qualification"
+    },
+    "newMobile": "New mobile number",
+    "send": "Send to admin",
+    "sent": "Change sent to admin for approval",
+    "pending": "Change requested: {{field}} — waiting for admin"
+  },
+  "password": {
+    "title": "Change password",
+    "note": "Other devices will be signed out after you change your password.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "save": "Update password",
+    "done": "Password updated"
+  }
+}

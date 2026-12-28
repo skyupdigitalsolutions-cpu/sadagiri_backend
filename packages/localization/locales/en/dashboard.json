@@ -1,0 +1,79 @@
+{
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "subtitle": "{{date}} · {{count}} visits in progress",
+  "criticalBanner": {
+    "title": "Critical: {{patient}} — {{title}}",
+    "meta": "Reported by {{by}} · {{ago}} · not assigned yet",
+    "metaAssigned": "Reported by {{by}} · {{ago}} · assigned to {{owner}}",
+    "open": "Open alert"
+  },
+  "stats": {
+    "totalPatients": "Total patients",
+    "totalPatientsSub": "+{{count}} this month",
+    "activeCaretakers": "Active caretakers",
+    "activeCaretakersSub": "{{count}} awaiting approval",
+    "pendingApprovals": "Pending approvals",
+    "pendingApprovalsSub": "Oldest {{age}}",
+    "openConcerns": "Open alerts",
+    "openConcernsSub": "{{count}} critical",
+    "completedToday": "Completed today",
+    "completedTodaySub": "{{pct}}% of schedule",
+    "ongoingVisits": "Ongoing visits",
+    "ongoingVisitsSub": "Checked in now"
+  },
+  "approvalsCard": {
+    "title_one": "{{count}} update waiting for review",
+    "title_other": "{{count}} updates waiting for review",
+    "sub": "Oldest waiting {{age}}",
+    "cta": "Review"
+  },
+  "visitChart": {
+    "title": "Visits · last 7 days",
+    "completed": "Completed",
+    "scheduled": "Scheduled",
+    "today": "Today",
+    "aria": "Completed against scheduled visits for the last 7 days",
+    "table": "Show as table",
+    "day": "Day"
+  },
+  "approvalChart": {
+    "title": "Approvals · last 4 weeks",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "pending": "Pending",
+    "aria": "Approved, rejected and pending care updates per week"
+  },
+  "tasks": {
+    "title": "Tasks today by type",
+    "completion": "{{pct}}% done",
+    "doneLabel": "done",
+    "aria": "Share of today's tasks by category"
+  },
+  "now": {
+    "title": "Happening now",
+    "openSchedule": "Open schedule",
+    "since": "{{name}} · since {{time}}",
+    "due": "{{name}} · due {{time}}",
+    "empty": "No visits are in progress right now."
+  },
+  "activity": {
+    "title": "Recent activity",
+    "empty": "No activity yet today.",
+    "types": {
+      "care_update_submitted": "<b>{{actor}}</b> submitted a care update",
+      "care_update_approved": "<b>{{actor}}</b> approved a care update",
+      "care_update_rejected": "<b>{{actor}}</b> requested changes to an update",
+      "visit_checked_in": "<b>{{actor}}</b> checked in for a visit",
+      "visit_completed": "<b>{{actor}}</b> completed a visit",
+      "visit_missed": "<b>{{actor}}</b> missed a visit",
+      "concern_reported": "<b>{{actor}}</b> reported a concern",
+      "family_registered": "<b>{{actor}}</b> registered as a family member",
+      "caretaker_registered": "<b>{{actor}}</b> registered as care staff",
+      "prescription_uploaded": "<b>{{actor}}</b> uploaded a prescription"
+    }
+  }
+}

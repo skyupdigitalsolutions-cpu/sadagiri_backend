@@ -1,0 +1,190 @@
+{
+  "required": "This field is required",
+  "maxLength": "This is too long",
+  "mobile": {
+    "invalid": "Enter a valid mobile number",
+    "taken": "This mobile number is already registered",
+    "checking": "Checking…",
+    "available": "Available"
+  },
+  "password": {
+    "weak": "Password must be 8–128 characters with uppercase, lowercase, number and special character",
+    "mismatch": "Passwords don’t match",
+    "tooLong": "Password is too long",
+    "common": "This password is too common. Please choose a stronger password",
+    "same": "New password must be different from your current password",
+    "current": "Current password is incorrect. Please try again"
+  },
+  "otp": {
+    "invalid": "Enter the 6-digit code"
+  },
+  "patient": {
+    "name": "Please enter the patient’s full name",
+    "dobRequired": "Please enter the date of birth",
+    "dobFuture": "Date of birth cannot be a future date",
+    "dobRange": "Please check the date of birth",
+    "gender": "Please select the patient’s gender",
+    "address": "Please enter a more detailed address",
+    "city": "Please enter the city",
+    "state": "Please select your state",
+    "pinCode": "Please enter a valid 6-digit PIN code",
+    "emergencyName": "Please provide an emergency contact name",
+    "emergencySame": "Emergency contact must be a different number from the patient’s own",
+    "required": "Please select a patient"
+  },
+  "reject": {
+    "reasonShort": "Please give a clear reason (at least 10 characters)",
+    "category": "Choose what needs fixing"
+  },
+  "govId": {
+    "aadhaar": "Aadhaar number must be exactly 12 digits",
+    "pan": "Enter a valid PAN number (e.g. ABCDE1234F)",
+    "dl": "Enter a valid driving licence number",
+    "type": "Please choose an ID type"
+  },
+  "email": {
+    "invalid": "Enter a valid email address"
+  },
+  "staff": {
+    "name": "Please enter the full name (letters only)",
+    "designation": "Please choose a role",
+    "registration": "Doctors need a medical registration number"
+  },
+  "family": {
+    "name": "Please enter the family member’s name",
+    "relationship": "Please choose the relationship",
+    "patient": "Please select a patient"
+  },
+  "plan": {
+    "name": "Plan name must be 3–200 characters",
+    "description": "Please describe the plan in at least 10 characters",
+    "task": "Describe the task in at least 5 characters",
+    "tasksMin": "Add at least one task",
+    "endBeforeStart": "End date must be after the start date",
+    "startPast": "Start date cannot be in the past"
+  },
+  "visit": {
+    "caretaker": "Please choose who will visit",
+    "startTime": "Choose a start time",
+    "endTime": "End time must be after the start time",
+    "past": "Visits can’t be scheduled more than a day in the past",
+    "until": "Repeat-until date must be after the visit date",
+    "untilMax": "Visits can repeat for at most 90 days",
+    "caretakerUnavailable": "This person can’t take visits on that date (inactive or on leave)",
+    "checkInTime": "The check-in or check-out time isn’t valid"
+  },
+  "alert": {
+    "assignee": "Choose who should handle this",
+    "resolution": "Please describe how this concern was resolved before closing it.",
+    "resolutionRequired": "Please describe how this concern was resolved before closing it"
+  },
+  "message": {
+    "empty": "Type a message",
+    "tooLong": "Messages can be up to 5,000 characters",
+    "attachment": "The attachment was not found. Attach it again",
+    "attachments": "You can attach up to 5 files"
+  },
+  "upload": {
+    "type": "Only JPEG, PNG or PDF files are allowed",
+    "size": "File must be smaller than {{max}} MB",
+    "required": "Please attach a file"
+  },
+  "range": {
+    "missing": "Please select a start and end date",
+    "order": "End date must be after the start date",
+    "tooLong": "Reports can cover a maximum of one year. Please select a shorter range",
+    "invalid": "Enter a valid date (YYYY-MM-DD)"
+  },
+  "register": {
+    "name": "Please enter your full name",
+    "nameShort": "Name must be at least 2 characters",
+    "mobileTaken": "This mobile number is already registered. Please use a different number or contact admin",
+    "emailTaken": "This email is already registered",
+    "relationship": "Please select how you are related to the patient",
+    "idType": "Please select your ID type (Aadhaar, PAN or Driving Licence)",
+    "idTaken": "This ID number is already registered in the system",
+    "idDocRequired": "Please upload your ID document",
+    "proofRequired": "Please upload a document that shows your relationship to the patient",
+    "docType": "Document must be a JPEG, PNG or PDF file",
+    "docSize": "Document must be smaller than 10 MB",
+    "patient": "Please select the patient you are requesting access for",
+    "patientLinked": "This patient already has a linked family member. Only one is allowed"
+  },
+  "staffReg": {
+    "name": "Please enter your full name",
+    "address": "Please enter your address",
+    "registration": "Enter a valid registration number (5–20 letters or numbers)",
+    "specialization": "Please enter your specialisation",
+    "qualification": "Please enter your qualification",
+    "photoSize": "Photo must be smaller than 5 MB",
+    "photoType": "Photo must be a JPEG or PNG image",
+    "photoSmall": "Photo must be at least 200 × 200 pixels"
+  },
+  "vitals": {
+    "required": "Nurses must record this reading",
+    "temperature": "Please check the temperature (90–110°F)",
+    "pulse": "Pulse must be between 30 and 220",
+    "systolic": "Systolic must be between 60 and 250",
+    "diastolic": "Diastolic must be between 40 and 150",
+    "bpOrder": "Upper number must be higher than lower",
+    "bpBoth": "Enter both blood pressure numbers",
+    "spo2": "SpO2 must be between 50 and 100%",
+    "sugar": "Blood sugar must be between 30 and 600",
+    "weight": "Weight must be between 0.5 and 300 kg"
+  },
+  "update": {
+    "tasks": "Please confirm at least one completed task",
+    "notesLong": "Notes can be at most 2,000 characters",
+    "photos": "You can attach up to 5 photos",
+    "photoSize": "File must be smaller than 10 MB",
+    "concern": "Please describe the concern",
+    "concernLong": "Concern description can be at most 2,000 characters",
+    "photoMissing": "A photo could not be used. Remove it and add it again",
+    "taskNotInVisit": "A task isn't part of this visit's care plan. Refresh the visit and try again"
+  },
+  "emergency": {
+    "patient": "Please choose the patient",
+    "photoMissing": "A photo could not be used. Remove it and add it again",
+    "photos": "You can add up to 5 photos",
+    "severity": "Please choose how serious it is",
+    "description": "Please describe what happened (at least 10 characters)"
+  },
+  "doctorVisit": {
+    "patient": "Please choose the patient",
+    "date": "Please choose the visit date",
+    "time": "Please choose the visit time",
+    "reason": "Reason must be 5–500 characters",
+    "notes": "Notes must be 10–5,000 characters",
+    "followUp": "Please choose a follow-up date",
+    "followUpAfter": "Follow-up date must be after the visit date",
+    "attachments": "You can attach up to 5 files",
+    "attachmentMissing": "An attachment could not be used. Remove it and add it again",
+    "future": "The visit time can’t be in the future"
+  },
+  "rx": {
+    "patient": "Please choose the patient",
+    "date": "Please choose the prescription date",
+    "dateFuture": "Prescription date can’t be in the future",
+    "details": "Medication details must be 10–2,000 characters",
+    "file": "Please scan or choose the prescription",
+    "medicines": "Add at least one medicine or the medication details",
+    "medicine": "Each medicine needs a name",
+    "doctor": "Choose the prescribing doctor"
+  },
+  "record": {
+    "title": "Title must be 2–200 characters",
+    "type": "Choose the document type"
+  },
+  "profileChange": {
+    "photo": "Please choose a new photo"
+  },
+  "carePlan": {
+    "duplicateName": "This patient already has a care plan with this name"
+  },
+  "conversation": {
+    "participant": "Choose who to message"
+  },
+  "settings": {
+    "range": "Enter a whole number in the allowed range"
+  }
+}

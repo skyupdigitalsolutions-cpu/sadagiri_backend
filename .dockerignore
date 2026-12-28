@@ -1,0 +1,22 @@
+# Build context is the repository root (apps/api/Dockerfile). Keep it small and free of secrets.
+**/node_modules
+**/dist
+**/.expo
+**/web-build
+**/coverage
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.development
+!**/.env.production
+**/google-services.json
+**/GoogleService-Info.plist
+.git
+.github
+docs
+scratchpad
+apps/api/storage
+apps/api/src/generated
+apps/api/.vitest
+apps/api/test

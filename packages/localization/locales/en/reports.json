@@ -1,0 +1,129 @@
+{
+  "title": "Reports",
+  "subtitle": "Pick a report, choose the period and generate",
+  "typeLabel": "Report type",
+  "types": {
+    "patient_summary": {
+      "title": "Patient summary",
+      "body": "Visits, tasks and updates per patient"
+    },
+    "caretaker_activity": {
+      "title": "Care team activity",
+      "body": "Visits, submissions and approval rates"
+    },
+    "pending_approvals": {
+      "title": "Pending approvals",
+      "body": "What’s waiting and for how long"
+    },
+    "doctor_visits": {
+      "title": "Doctor visits",
+      "body": "Doctor reviews and their outcomes"
+    },
+    "prescription_history": {
+      "title": "Prescriptions",
+      "body": "All prescriptions and their status"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "body": "Concerns raised and resolution times"
+    },
+    "attendance": {
+      "title": "Attendance",
+      "body": "Scheduled vs completed visits per person"
+    }
+  },
+  "downloaded": "CSV downloaded",
+  "rangeInvalid": "End date must be on or after the start date",
+  "rangeTooLong": "Choose a period of one year or less",
+  "period": "Period",
+  "presets": {
+    "week": "This week",
+    "month": "This month",
+    "last30": "Last 30 days",
+    "last90": "Last 3 months",
+    "year": "This year",
+    "custom": "Custom range"
+  },
+  "from": "From",
+  "to": "To",
+  "filters": {
+    "patient": "Patient",
+    "allPatientsHint": "Leave empty for all patients",
+    "allPatients": "All patients",
+    "staff": "Care team member",
+    "allStaff": "Everyone",
+    "severity": "Severity"
+  },
+  "generating": "Generating report…",
+  "generate": "Generate report",
+  "emptyTitle": "Your report will appear here",
+  "emptyBody": "Choose a report type and period above, then select Generate report.",
+  "columns": {
+    "patient": "Patient",
+    "plan": "Care plan",
+    "visits": "Visits",
+    "completed": "Completed",
+    "missed": "Missed",
+    "updates": "Approved updates",
+    "taskRate": "Task completion",
+    "staff": "Care team",
+    "role": "Role",
+    "scheduled": "Scheduled",
+    "cancelled": "Cancelled",
+    "attendance": "Attendance",
+    "patients": "Patients served",
+    "submissions": "Submissions",
+    "approvalRate": "Approval rate",
+    "onTime": "On-time check-in",
+    "submitted": "Submitted",
+    "waitingHours": "Waiting (h)",
+    "version": "Version",
+    "concern": "Concern",
+    "date": "Date",
+    "doctor": "Doctor",
+    "diagnosis": "Diagnosis",
+    "medicines": "Medicines",
+    "status": "Status",
+    "severity": "Severity",
+    "title": "Concern",
+    "reporter": "Reported by",
+    "resolutionHours": "Resolved in (h)"
+  },
+  "summary": {
+    "patients": "Patients",
+    "visits": "Visits",
+    "completed": "Completed",
+    "taskRate": "Task completion",
+    "scheduled": "Scheduled",
+    "missed": "Missed",
+    "attendance": "Attendance",
+    "staff": "Care team members",
+    "approvalRate": "Approval rate",
+    "avgReview": "Average review time",
+    "pending": "Waiting now",
+    "oldest": "Oldest waiting",
+    "slaBreaches": "Past 4-hour target",
+    "prescriptions": "Prescriptions",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "incidents": "Incidents",
+    "open": "Still open",
+    "critical": "Critical",
+    "avgResolution": "Average resolution"
+  },
+  "units": {
+    "h": "h"
+  },
+  "generatedAt": "Generated {{when}}",
+  "chartTitle": "Visits by week",
+  "chart": {
+    "total": "All visits",
+    "completed": "Completed",
+    "weekOf": "Week of {{date}}"
+  },
+  "chartAria": "Bar chart of all and completed visits per week",
+  "rowsCount_one": "{{count}} row",
+  "rowsCount_other": "{{count}} rows",
+  "searchRows": "Search in results",
+  "noRows": "No data for this period"
+}

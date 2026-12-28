@@ -1,0 +1,9 @@
+{
+  "title": "Notifications",
+  "unread_one": "{{count}} unread",
+  "unread_other": "{{count}} unread",
+  "allRead": "You’re all caught up",
+  "markAll": "Mark all as read",
+  "unreadDot": "Unread",
+  "empty": "No notifications yet. You’ll receive updates here about care activity, visits and messages."
+}

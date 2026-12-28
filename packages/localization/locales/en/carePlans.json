@@ -1,0 +1,105 @@
+{
+  "title": "Care plans",
+  "subtitle": "{{total}} plans",
+  "add": "New care plan",
+  "searchPlaceholder": "Search plan or patient",
+  "ongoing": "Ongoing",
+  "tasksCount_one": "{{count}} task",
+  "tasksCount_other": "{{count}} tasks",
+  "filters": {
+    "status": "Status"
+  },
+  "status": {
+    "active": "Active",
+    "draft": "Draft",
+    "completed": "Completed",
+    "archived": "Archived"
+  },
+  "columns": {
+    "name": "Plan",
+    "patient": "Patient",
+    "tasks": "Tasks",
+    "status": "Status",
+    "start": "Start",
+    "end": "End",
+    "createdBy": "Created by"
+  },
+  "actions": {
+    "view": "View {{name}}",
+    "edit": "Edit {{name}}",
+    "clone": "Clone",
+    "cloneNamed": "Clone {{name}}"
+  },
+  "empty": {
+    "title": "No care plans yet",
+    "body": "Create a plan so caretakers know exactly what to do at each visit."
+  },
+  "clone": {
+    "defaultName": "{{name}} (copy)",
+    "done": "Plan copied for {{patient}}. Review it before activating.",
+    "title": "Clone care plan",
+    "body": "Copy the tasks and instructions of “{{name}}” to another patient. The copy starts as a draft.",
+    "confirm": "Clone plan",
+    "patient": "Copy to patient",
+    "name": "New plan name"
+  },
+  "detail": {
+    "completed": "Plan marked as completed",
+    "markComplete": "Mark completed",
+    "period": "Period",
+    "updated": "Updated {{when}}",
+    "noInstructions": "No special instructions from the doctor.",
+    "tasks": "Tasks",
+    "completeTitle": "Mark this plan as completed?",
+    "completeBody": "Caretakers will stop seeing these tasks for {{patient}}. You can create a new plan any time."
+  },
+  "frequency": {
+    "every_visit": "Every visit",
+    "daily": "Once a day",
+    "weekly": "Once a week",
+    "as_needed": "As needed"
+  },
+  "form": {
+    "editTitle": "Edit care plan",
+    "addTitle": "New care plan",
+    "addSubtitle": "Tasks you add here appear on the caretaker’s visit checklist.",
+    "sections": {
+      "basics": "Plan details",
+      "tasks": "Tasks",
+      "doctor": "Doctor’s instructions"
+    },
+    "patient": "Patient",
+    "patientPlaceholder": "Search patient by name or ID",
+    "hasPlan": "This patient already has an active plan. The new plan will replace it.",
+    "name": "Plan name",
+    "namePlaceholder": "e.g. Post-stroke recovery — Phase 2",
+    "description": "Description",
+    "descriptionPlaceholder": "Goals of this plan and anything the care team should know",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "endHint": "Leave empty for an ongoing plan",
+    "tasksHint": "Mandatory tasks must be completed (or explained) before a visit can be submitted.",
+    "addTask": "Add task",
+    "doctorInstructions": "Instructions",
+    "doctorPlaceholder": "Medication timing, diet restrictions, warning signs to watch for…",
+    "submit": "Create plan",
+    "saving": "Saving…",
+    "updated": "Care plan updated",
+    "created": "Care plan created",
+    "taskN": "Task {{n}}",
+    "removeTask": "Remove task {{n}}",
+    "category": "Category",
+    "taskTitle": "What needs to be done",
+    "taskPlaceholder": {
+      "personal_care": "e.g. Assist with bath and change clothes",
+      "food_nutrition": "e.g. Breakfast — soft diet, low salt",
+      "mobility": "e.g. 10-minute assisted walk",
+      "medication": "e.g. Give morning tablets after breakfast",
+      "vitals": "e.g. Check BP and pulse"
+    },
+    "frequency": "How often",
+    "instructions": "Extra instructions",
+    "instructionsPlaceholder": "Optional",
+    "mandatory": "Mandatory"
+  }
+}

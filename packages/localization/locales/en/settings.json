@@ -1,0 +1,115 @@
+{
+  "title": "Settings",
+  "subtitle": "Your account and how Family Connect works for your team",
+  "tabsLabel": "Settings sections",
+  "tabs": {
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "language": "Language",
+    "users": "Users & roles",
+    "audit": "Audit log",
+    "system": "System"
+  },
+  "profile": {
+    "saved": "Profile updated",
+    "title": "Your profile",
+    "body": "Shown to the care team and families in messages.",
+    "name": "Full name",
+    "email": "Email",
+    "mobile": "Mobile number",
+    "mobileHint": "Contact a super admin to change your sign-in number."
+  },
+  "password": {
+    "changed": "Password changed. Other devices have been signed out.",
+    "title": "Change password",
+    "body": "Use a password you don’t use anywhere else.",
+    "current": "Current password",
+    "new": "New password",
+    "rules": "8–128 characters with uppercase, lowercase, a number and a symbol",
+    "confirm": "Confirm new password",
+    "submit": "Change password"
+  },
+  "prefs": {
+    "newSubmissions": {
+      "title": "New care updates",
+      "body": "When a caretaker submits a visit update for review"
+    },
+    "criticalAlerts": {
+      "title": "Critical alerts",
+      "body": "Always on — critical concerns can’t be muted"
+    },
+    "missedVisits": {
+      "title": "Missed or late visits",
+      "body": "When a caretaker hasn’t checked in on time"
+    },
+    "registrations": {
+      "title": "New registrations",
+      "body": "Care team and family sign-ups waiting for approval"
+    },
+    "prescriptions": {
+      "title": "Prescriptions",
+      "body": "When a doctor uploads a prescription"
+    },
+    "messages": {
+      "title": "Messages",
+      "body": "New messages from the care team and families"
+    },
+    "dailyDigestEmail": {
+      "title": "Daily summary email",
+      "body": "A short summary every morning at 8 AM"
+    },
+    "saved": "Preferences saved",
+    "title": "Notification preferences",
+    "body": "Choose what you want to be told about. Notifications arrive in the app and by SMS.",
+    "criticalNote": "Critical alerts are always delivered for patient safety."
+  },
+  "language": {
+    "title": "Language",
+    "body": "Choose the language for menus and messages on this device.",
+    "note": "Tulu falls back to Kannada where a translation isn’t ready. Some new screens are in English until translations are reviewed."
+  },
+  "users": {
+    "invited": "Invitation sent to {{name}}",
+    "name": "Name",
+    "role": "Role",
+    "mobile": "Mobile",
+    "status": "Status",
+    "lastActive": "Last active",
+    "title": "Admin users",
+    "body": "People who can use this console.",
+    "invite": "Invite admin",
+    "inviteTitle": "Invite an admin",
+    "inviteBody": "They’ll get an SMS and email to set their password.",
+    "sendInvite": "Send invitation"
+  },
+  "audit": {
+    "when": "When",
+    "actor": "Who",
+    "action": "What",
+    "ip": "IP address",
+    "title": "Audit log",
+    "body": "Every sensitive action is recorded and can’t be edited.",
+    "search": "Search by person or action"
+  },
+  "system": {
+    "saved": "System settings saved",
+    "range": "{{min}}–{{max}} {{unit}}",
+    "visitsTitle": "Visits & approvals",
+    "visitsBody": "Rules the care team app follows.",
+    "channelsTitle": "Message channels",
+    "channelsBody": "How families and staff are notified.",
+    "checkInRadiusMeters": "Check-in radius",
+    "missedVisitGraceMinutes": "Mark visit missed after",
+    "visitReminderMinutes": "Remind caretaker before visit",
+    "approvalSlaHours": "Approval target",
+    "sessionTimeoutMinutes": "Sign out after inactivity",
+    "smsEnabled": "SMS",
+    "whatsappEnabled": "WhatsApp",
+    "emailEnabled": "Email"
+  },
+  "units": {
+    "meters": "m",
+    "minutes": "min",
+    "hours": "h"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "title": "Emergency",
+  "getHelp": "Get help now",
+  "call108Note": "For life-threatening situations, call 108 first.",
+  "call108": "Call {{number}}",
+  "callAdmin": "Call admin",
+  "adminSub": "Sadagiri care desk · 24×7",
+  "callDoctor": "Call {{name}}",
+  "doctorSub": "Assigned doctor for {{patient}}",
+  "and": " and ",
+  "queue": "Emergency report · {{name}}",
+  "report": {
+    "title": "Report an emergency",
+    "patient": "Patient",
+    "patientPh": "Choose the patient",
+    "severity": "How serious is it?",
+    "what": "What happened?",
+    "whatPh": "e.g. Sudden dizziness while walking. Seated her down, BP 92/60. She is awake and talking.",
+    "addPhoto": "Add photo",
+    "send": "Send emergency report",
+    "notifies": "Admin and the assigned doctor are alerted at once, in that order."
+  },
+  "done": {
+    "title": "Help is on the way",
+    "body": "{{names}} have been alerted. Stay with the patient — they may call you.",
+    "ref": "Sent {{time}} · report #{{ref}}",
+    "queuedTitle": "No signal — report saved",
+    "queuedBody": "It will be sent the moment you're back online. Please call admin now — calls work without internet.",
+    "backVisit": "Back to visit",
+    "backHome": "Back to home"
+  },
+  "detail": {
+    "title": "Emergency report",
+    "reportedBy": "Reported by",
+    "when": "When",
+    "where": "Where",
+    "directions": "Directions",
+    "profile": "Patient profile",
+    "call": "Call {{name}}"
+  },
+  "notifications": {
+    "title": "Alerts",
+    "subtitle": "Visits, approvals, messages and alerts",
+    "markAll": "Mark all read",
+    "cats": {
+      "all": "All",
+      "visits": "Visits",
+      "approvals": "Approvals",
+      "messages": "Messages",
+      "alerts": "Alerts"
+    },
+    "unread": "Unread",
+    "empty": "You're all caught up",
+    "emptyBody": "New visits, approvals and messages will show here.",
+    "denied": "Turn on notifications so you don't miss important updates. Go to Settings to enable",
+    "settings": "Open Settings"
+  }
+}

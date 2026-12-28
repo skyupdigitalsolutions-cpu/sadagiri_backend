@@ -1,0 +1,79 @@
+{
+  "greeting": {
+    "morning": "శుభోదయం, {{name}}",
+    "afternoon": "శుభ మధ్యాహ్నం, {{name}}",
+    "evening": "శుభ సాయంత్రం, {{name}}"
+  },
+  "subtitle": "{{date}} · {{count}} సందర్శనలు జరుగుతున్నాయి",
+  "criticalBanner": {
+    "title": "తీవ్రం: {{patient}} — {{title}}",
+    "meta": "{{by}} నివేదించారు · {{ago}} · ఇంకా కేటాయించలేదు",
+    "metaAssigned": "{{by}} నివేదించారు · {{ago}} · {{owner}} కు కేటాయించబడింది",
+    "open": "హెచ్చరిక తెరవండి"
+  },
+  "stats": {
+    "totalPatients": "మొత్తం రోగులు",
+    "totalPatientsSub": "ఈ నెల +{{count}}",
+    "activeCaretakers": "యాక్టివ్ సంరక్షకులు",
+    "activeCaretakersSub": "{{count}} ఆమోదం కోసం వేచి ఉన్నారు",
+    "pendingApprovals": "పెండింగ్ ఆమోదాలు",
+    "pendingApprovalsSub": "పాతది {{age}}",
+    "openConcerns": "తెరిచి ఉన్న హెచ్చరికలు",
+    "openConcernsSub": "{{count}} తీవ్రం",
+    "completedToday": "ఈరోజు పూర్తయినవి",
+    "completedTodaySub": "షెడ్యూల్‌లో {{pct}}%",
+    "ongoingVisits": "జరుగుతున్న సందర్శనలు",
+    "ongoingVisitsSub": "ఇప్పుడు చెక్ ఇన్ అయ్యారు"
+  },
+  "approvalsCard": {
+    "title_one": "{{count}} అప్‌డేట్ సమీక్ష కోసం వేచి ఉంది",
+    "title_other": "{{count}} అప్‌డేట్‌లు సమీక్ష కోసం వేచి ఉన్నాయి",
+    "sub": "పాతది {{age}} నుండి వేచి ఉంది",
+    "cta": "సమీక్షించండి"
+  },
+  "visitChart": {
+    "title": "సందర్శనలు · గత 7 రోజులు",
+    "completed": "పూర్తయినవి",
+    "scheduled": "షెడ్యూల్ అయినవి",
+    "today": "ఈరోజు",
+    "aria": "గత 7 రోజుల షెడ్యూల్ మరియు పూర్తయిన సందర్శనలు",
+    "table": "పట్టికగా చూపించు",
+    "day": "రోజు"
+  },
+  "approvalChart": {
+    "title": "ఆమోదాలు · గత 4 వారాలు",
+    "approved": "ఆమోదించబడినవి",
+    "rejected": "తిరస్కరించబడినవి",
+    "pending": "పెండింగ్",
+    "aria": "వారానికి ఆమోదించిన, తిరస్కరించిన మరియు పెండింగ్ సంరక్షణ అప్‌డేట్‌లు"
+  },
+  "tasks": {
+    "title": "ఈరోజు పనులు రకం వారీగా",
+    "completion": "{{pct}}% పూర్తయింది",
+    "doneLabel": "పూర్తయింది",
+    "aria": "వర్గం వారీగా ఈరోజు పనుల వాటా"
+  },
+  "now": {
+    "title": "ఇప్పుడు జరుగుతున్నవి",
+    "openSchedule": "షెడ్యూల్ తెరవండి",
+    "since": "{{name}} · {{time}} నుండి",
+    "due": "{{name}} · {{time}} కు నిర్ణయించబడింది",
+    "empty": "ప్రస్తుతం ఏ సందర్శనా జరగడం లేదు."
+  },
+  "activity": {
+    "title": "ఇటీవలి కార్యకలాపం",
+    "empty": "ఈరోజు ఇంకా కార్యకలాపం లేదు.",
+    "types": {
+      "care_update_submitted": "<b>{{actor}}</b> సంరక్షణ అప్‌డేట్ సమర్పించారు",
+      "care_update_approved": "<b>{{actor}}</b> సంరక్షణ అప్‌డేట్‌ను ఆమోదించారు",
+      "care_update_rejected": "<b>{{actor}}</b> అప్‌డేట్‌లో మార్పులు కోరారు",
+      "visit_checked_in": "<b>{{actor}}</b> సందర్శనకు చెక్ ఇన్ అయ్యారు",
+      "visit_completed": "<b>{{actor}}</b> సందర్శన పూర్తి చేశారు",
+      "visit_missed": "<b>{{actor}}</b> సందర్శన తప్పిపోయింది",
+      "concern_reported": "<b>{{actor}}</b> ఆందోళన నివేదించారు",
+      "family_registered": "<b>{{actor}}</b> కుటుంబ సభ్యులుగా నమోదు చేసుకున్నారు",
+      "caretaker_registered": "<b>{{actor}}</b> సంరక్షణ సిబ్బందిగా నమోదు చేసుకున్నారు",
+      "prescription_uploaded": "<b>{{actor}}</b> ప్రిస్క్రిప్షన్ అప్‌లోడ్ చేశారు"
+    }
+  }
+}

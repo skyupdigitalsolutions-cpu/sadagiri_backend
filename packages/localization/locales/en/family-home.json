@@ -1,0 +1,37 @@
+{
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "patientMeta": "{{age}} years · {{gender}} · {{code}}",
+  "alerts": {
+    "title": "Active alerts",
+    "reported": "Reported {{when}}"
+  },
+  "nextVisit": {
+    "title": "Next visit",
+    "viewSchedule": "View schedule",
+    "empty": "No upcoming visits scheduled. Your care team will update this when a visit is planned."
+  },
+  "messages": {
+    "title": "Messages",
+    "unread_one": "{{count}} new",
+    "unread_other": "{{count}} new",
+    "open": "Open messages",
+    "empty": "No messages yet. Tap ‘Contact care team’ to start a conversation."
+  },
+  "latest": {
+    "title": "Latest care update",
+    "meta": "{{date}}, {{time}} · by <b>{{name}}</b>",
+    "seeAll": "See care timeline",
+    "empty": "No care updates available yet. Updates will appear here after the care team submits and admin approves them."
+  },
+  "quick": {
+    "title": "Quick links",
+    "timeline": "Care timeline",
+    "schedule": "View schedule",
+    "prescriptions": "Prescriptions",
+    "contact": "Contact care team"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Reports",
+  "subtitle": "Download a summary of approved care for any period",
+  "formTitle": "Create a report",
+  "type": "Report type",
+  "typePlaceholder": "Choose a report",
+  "types": {
+    "patient_summary": "Patient care summary"
+  },
+  "start": "Start date",
+  "end": "End date",
+  "quick": "Quick periods",
+  "generate": "Generate report",
+  "generating": "Generating report…",
+  "intro": "Your report will appear here",
+  "introBody": "Choose a period and select Generate report. Only approved care information is included.",
+  "resultTitle": "Care summary · {{patient}}",
+  "resultMeta": "{{from}} – {{to}} · generated {{when}}",
+  "tableCaption": "Care updates in this period",
+  "summary": {
+    "totalVisits": "Visits",
+    "completedVisits": "Completed",
+    "missedVisits": "Missed",
+    "totalCareUpdates": "Care updates",
+    "concernsRaised": "Concerns",
+    "prescriptionsIssued": "Prescriptions"
+  },
+  "columns": {
+    "date": "Date",
+    "caretaker": "Caretaker",
+    "tasks": "Tasks completed",
+    "notes": "Notes summary",
+    "vitals": "Vitals"
+  },
+  "bp": "BP",
+  "pulse": "Pulse",
+  "downloaded": "Report downloaded",
+  "noData": "No records found for the selected date range. Try a different period.",
+  "errors": {
+    "type": "Please select the type of report you want",
+    "failed": "We couldn’t generate the report right now. Please try again in a few minutes."
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "title": "Active visit",
+  "draftSaved": "Draft saved on this phone",
+  "resubmitting": "Correcting a returned update",
+  "inProgress": "In progress · {{time}}",
+  "sos": "Emergency",
+  "sections": {
+    "tasks": "Tasks",
+    "vitals": "Vitals",
+    "food": "Food",
+    "notes": "Notes"
+  },
+  "feedbackTitle": "What admin asked you to change",
+  "tasks": {
+    "title": "Care plan tasks",
+    "sub": "Tick each task as you finish it",
+    "medicationSupport": "Medication support",
+    "none": "This visit has no care plan tasks yet."
+  },
+  "vitals": {
+    "title": "Vitals",
+    "nurseNote": "Required for nurses: temperature, pulse, blood pressure and SpO₂.",
+    "caretakerNote": "Optional — record any readings you took.",
+    "fix": "Please check the highlighted readings.",
+    "temperature": "Temperature",
+    "pulse": "Pulse",
+    "bp": "Blood pressure",
+    "systolic": "Upper",
+    "diastolic": "Lower",
+    "bpHint": "Systolic / diastolic",
+    "tempHint": "Normal 97–99 °F",
+    "sugar": "Blood sugar",
+    "weight": "Weight"
+  },
+  "food": {
+    "title": "Food & nutrition",
+    "sub": "How much did they eat?",
+    "meals": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "snack": "Snack",
+      "dinner": "Dinner"
+    },
+    "intake": {
+      "all": "All",
+      "most": "Most",
+      "half": "Half",
+      "little": "Little",
+      "none": "None"
+    },
+    "intakeOf": "{{meal}} intake",
+    "water": "Water",
+    "waterHint": "Glasses during the visit",
+    "less": "One glass less",
+    "more": "One glass more"
+  },
+  "mobility": {
+    "title": "Mobility",
+    "sub": "What did they do?",
+    "activities": {
+      "walk_indoor": "Walk indoors",
+      "walk_outdoor": "Walk outdoors",
+      "chair_exercise": "Chair exercises",
+      "bed_exercise": "Bed exercises",
+      "physio": "Physio routine",
+      "repositioned": "Repositioned in bed",
+      "rested": "Rested"
+    },
+    "note": "Mobility notes",
+    "notePh": "e.g. Walked to the gate with the cane, a little breathless"
+  },
+  "notes": {
+    "label": "Notes for admin and family",
+    "placeholder": "How was the patient today? Mood, appetite, anything unusual…",
+    "photos": "Photos",
+    "photoCount": "{{count}} of 5",
+    "photoN": "Photo {{n}}",
+    "addPhoto": "Add photo",
+    "resubmitPhotos": "Photos from the first submission stay attached. Add new ones if admin asked for them."
+  },
+  "concern": {
+    "toggle": "Report a concern or incident",
+    "hint": "A fall, injury, refusal to eat, unusual behaviour…",
+    "severity": "How serious is it?",
+    "urgent": "For anything serious, use Emergency so admin and the doctor are alerted right away.",
+    "openEmergency": "Open Emergency",
+    "describe": "Describe the concern"
+  },
+  "back": "Back",
+  "next": "Next",
+  "review": "Review & submit",
+  "reviewTitle": "Review & submit",
+  "reviewNote": "Admin reviews this update before the family sees it. You can’t edit it after sending unless admin asks for changes.",
+  "summary": {
+    "tasks": "{{done}} of {{total}} done",
+    "none": "Nothing recorded",
+    "water_one": "1 glass of water",
+    "water_other": "{{count}} glasses of water",
+    "concern": "Concern"
+  },
+  "confirm": {
+    "title": "Submit this care update?",
+    "resubmitTitle": "Send the corrected update?",
+    "body": "{{list}} for {{name}}. The visit will be marked complete.",
+    "tasks_one": "1 task",
+    "tasks_other": "{{count}} tasks",
+    "vitals": "vitals",
+    "notes": "notes",
+    "photos_one": "1 photo",
+    "photos_other": "{{count}} photos",
+    "concern": "1 {{severity}} concern",
+    "and": "and",
+    "yes": "Yes, submit",
+    "keepEditing": "Keep editing"
+  },
+  "submit": "Submit for review",
+  "resubmit": "Send corrected update",
+  "queue": {
+    "update": "Care update · {{name}}",
+    "resubmit": "Corrected update · {{name}}"
+  },
+  "sent": {
+    "title": "Sent for review",
+    "resubmittedTitle": "Corrected update sent",
+    "body": "Thank you, {{name}}. You’ll get a notification when admin approves it.",
+    "queuedTitle": "Saved on this phone",
+    "queuedBody": "You're offline. The update for {{name}} will be sent automatically when you're back online.",
+    "waiting": "Waiting to send",
+    "home": "Back to today",
+    "submissions": "See my submissions",
+    "queue": "See what's waiting"
+  },
+  "submissions": {
+    "title": "My submissions",
+    "filters": {
+      "all": "All",
+      "pending_approval": "Pending",
+      "approved": "Approved",
+      "rejected": "Needs changes"
+    },
+    "summary": "{{done}} of {{total}} tasks",
+    "feedbackFrom": "Feedback from {{name}}, Admin",
+    "fix": "Correct & resubmit",
+    "empty": {
+      "all": "No submissions yet",
+      "pending_approval": "Nothing waiting for approval",
+      "approved": "No approved updates yet",
+      "rejected": "Nothing needs changes — great work!"
+    }
+  },
+  "detail": {
+    "title": "Care update",
+    "visit": "Visit",
+    "submitted": "Submitted",
+    "version": "Version",
+    "reviewedBy": "Reviewed by",
+    "noReason": "Admin returned this update. Check the tasks and notes, then resubmit.",
+    "pendingNote": "Waiting for admin to review. The family sees it only after approval.",
+    "draftExists": "You have started correcting this update. Your changes are saved on this phone.",
+    "continueFix": "Continue correcting"
+  }
+}

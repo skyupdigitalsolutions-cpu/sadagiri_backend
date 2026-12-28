@@ -1,0 +1,22 @@
+{
+  "name": "@fc/validation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared, non-sensitive Zod schemas. Error messages are i18n keys (validation namespace).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fc/contracts": "*",
+    "libphonenumber-js": "^1.12.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@fc/config": "*",
+    "typescript": "^5.9.3"
+  }
+}

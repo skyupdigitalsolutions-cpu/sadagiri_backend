@@ -1,0 +1,16 @@
+{
+  "title": "Care team",
+  "subtitle": "The people looking after your loved one",
+  "contact": "Contact care team",
+  "caretakers": "Caretakers and nurses",
+  "doctors": "Doctors",
+  "active": "Active",
+  "onLeave": "On leave",
+  "since": "Assigned since {{date}}",
+  "registration": "Registration no. {{no}}",
+  "message": "Message {{name}}",
+  "cannotMessage": "Not available for messages right now",
+  "call": "Call helpline",
+  "privacy": "For everyone’s privacy, personal details such as home address, ID and qualifications are not shown.",
+  "empty": "No care team assigned yet. Your administrator will assign a care team to your patient."
+}

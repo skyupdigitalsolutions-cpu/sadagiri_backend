@@ -1,0 +1,62 @@
+{
+  "codes": {
+    "INVALID_CREDENTIALS": "Incorrect mobile number or password. Please try again.",
+    "PENDING_APPROVAL": "Your account is pending approval. You’ll be notified once approved.",
+    "ACCOUNT_DEACTIVATED": "Your account has been deactivated. Please contact your administrator.",
+    "ACCOUNT_REJECTED": "Your registration could not be approved. Please contact admin for details.",
+    "ACCOUNT_LOCKED": "Too many sign-in attempts. Your account is locked for 30 minutes. Try again later or contact admin.",
+    "INVALID_OTP": "Incorrect verification code.",
+    "OTP_EXPIRED": "This code has expired. Please request a new one.",
+    "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "NOT_FOUND": "The requested information could not be found.",
+    "CONFLICT": "This was changed by someone else. Refresh and try again.",
+    "DUPLICATE_PATIENT": "A patient with this name and date of birth already exists. Please verify.",
+    "VALIDATION_ERROR": "Please check the form for errors.",
+    "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "NETWORK_ERROR": "Unable to connect. Please check your internet.",
+    "TIMEOUT": "This is taking longer than usual. Please try again.",
+    "SERVER_ERROR": "Something went wrong. Please try again.",
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "DUPLICATE_MOBILE": "This mobile number is already registered.",
+    "DUPLICATE_NAME": "Something with this name already exists.",
+    "FAMILY_LIMIT_REACHED": "This patient already has a linked family member.",
+    "VISIT_OVERLAP": "This caretaker already has a visit at that time.",
+    "ALREADY_PROCESSED": "This was already reviewed by someone else.",
+    "VERSION_CONFLICT": "A newer version was submitted. Refresh to see it.",
+    "PATIENT_LINKED": "This patient already has a linked family member. Only one is allowed.",
+    "DUPLICATE_EMAIL": "This email is already registered.",
+    "DUPLICATE_ID": "This ID number is already registered in the system.",
+    "OTP_LIMIT": "Too many code requests. Please wait an hour before trying again.",
+    "INVALID_DATE_RANGE": "Reports can cover a maximum of one year.",
+    "SAME_PASSWORD": "New password must be different from your current password.",
+    "WRONG_PASSWORD": "Current password is incorrect. Please try again.",
+    "ACCESS_REVOKED": "Your access to this patient’s records has been removed. Please contact admin.",
+    "MAINTENANCE": "The system is temporarily unavailable. Please try again shortly.",
+    "DUPLICATE_REGISTRATION": "Registration number is already registered",
+    "VISIT_CLOSED": "This visit is already closed. Pull down to refresh.",
+    "APP_UPDATE_REQUIRED": "A new version of the app is available. Please update to continue"
+  },
+  "reference": "Reference ID: {{id}}",
+  "app": {
+    "title": "Something went wrong",
+    "body": "We're sorry, the application encountered an unexpected error. Please try refreshing the page.",
+    "refresh": "Refresh page"
+  },
+  "route": {
+    "title": "This page couldn't load",
+    "body": "Something went wrong loading this page. Try going back or refreshing."
+  },
+  "widget": {
+    "title": "This section couldn't load",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for doesn't exist or has moved."
+  },
+  "forbidden": {
+    "title": "You don't have access",
+    "body": "This area is only available to authorised Sadagiri staff."
+  }
+}

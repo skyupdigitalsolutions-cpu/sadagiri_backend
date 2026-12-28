@@ -1,0 +1,26 @@
+{
+  "name": "@fc/localization",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Translation resources (en, kn, tcy, hi, ta, te) and i18next setup shared by web and mobile",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./locales/*": "./locales/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "node scripts/check-keys.mjs"
+  },
+  "dependencies": {
+    "i18next": "^25.3.0",
+    "i18next-browser-languagedetector": "^8.2.0",
+    "react-i18next": "^15.6.0"
+  },
+  "devDependencies": {
+    "@fc/config": "*",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.0"
+  }
+}

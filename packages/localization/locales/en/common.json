@@ -1,0 +1,185 @@
+{
+  "app": {
+    "name": "Family Connect",
+    "org": "Sadagiri Health Care",
+    "adminConsole": "Admin console",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "dashboard": "Dashboard",
+    "patients": "Patients",
+    "caretakers": "Caretakers",
+    "families": "Families",
+    "carePlans": "Care plans",
+    "scheduling": "Scheduling",
+    "approvals": "Approvals",
+    "prescriptions": "Prescriptions",
+    "alerts": "Alerts",
+    "messages": "Messages",
+    "reports": "Reports",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "groups": {
+      "overview": "Overview",
+      "people": "People",
+      "care": "Care",
+      "insights": "Insights"
+    },
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "badge": "{{count}} waiting"
+  },
+  "topbar": {
+    "search": "Search patients, staff",
+    "searchShort": "Search",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {{count}} unread",
+    "profile": "Your account",
+    "language": "Language",
+    "signOut": "Sign out",
+    "liveOn": "Live updates on",
+    "liveOff": "Live updates paused. Reconnecting…"
+  },
+  "buttons": {
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "back": "Back",
+    "goBack": "Go back",
+    "refresh": "Refresh",
+    "close": "Close",
+    "view": "View",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add",
+    "apply": "Apply",
+    "clear": "Clear",
+    "clearFilters": "Clear filters",
+    "filters": "Filters",
+    "export": "Export",
+    "downloadCsv": "Download CSV",
+    "viewAll": "View all",
+    "approve": "Approve",
+    "reject": "Reject",
+    "assign": "Assign",
+    "next": "Next",
+    "previous": "Previous",
+    "confirm": "Confirm",
+    "goHome": "Go to home"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending_approval": "Pending approval",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "deactivated": "Deactivated",
+    "scheduled": "Scheduled",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "missed": "Missed",
+    "draft": "Draft",
+    "open": "Open",
+    "resolved": "Resolved",
+    "closed": "Closed",
+    "delayed": "Delayed",
+    "onLeave": "On leave",
+    "locked": "Locked",
+    "discharged": "Discharged"
+  },
+  "roles": {
+    "super_admin": "Super admin",
+    "admin": "Admin",
+    "caretaker": "Caretaker",
+    "nurse": "Nurse",
+    "doctor": "Doctor",
+    "family": "Family"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "short": {
+      "male": "M",
+      "female": "F",
+      "other": "O"
+    }
+  },
+  "categories": {
+    "personal_care": "Personal care",
+    "food_nutrition": "Food & nutrition",
+    "mobility": "Mobility",
+    "medication": "Medication",
+    "vitals": "Vitals"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "pagination": {
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "perPage": "Per page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}",
+    "nav": "Pagination"
+  },
+  "time": {
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} h ago",
+    "hoursAgo_other": "{{count}} h ago",
+    "justNow": "Just now",
+    "yesterday": "Yesterday",
+    "today": "Today",
+    "durationHm": "{{h}} h {{m}} min",
+    "durationM": "{{m}} min"
+  },
+  "labels": {
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "none": "—",
+    "search": "Search",
+    "status": "Status",
+    "actions": "Actions",
+    "loading": "Loading…",
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "empty": {
+    "generic": "Nothing here yet",
+    "noResults": "No results match your filters",
+    "noResultsHint": "Try a different search or clear the filters."
+  },
+  "offline": "You are offline. Showing saved information.",
+  "comingSoon": "This section is being built next.",
+  "relationships": {
+    "son": "Son",
+    "daughter": "Daughter",
+    "spouse": "Spouse",
+    "sibling": "Sibling",
+    "grandchild": "Grandchild",
+    "parent": "Parent",
+    "relative": "Relative",
+    "guardian": "Guardian",
+    "other": "Other"
+  },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "body": "You have unsaved changes on this page. If you leave now they will be lost.",
+    "stay": "Keep editing",
+    "leave": "Leave page"
+  },
+  "upload": {
+    "choose": "Choose a file"
+  }
+}
