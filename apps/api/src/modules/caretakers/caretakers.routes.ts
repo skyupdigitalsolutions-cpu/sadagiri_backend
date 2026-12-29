@@ -8,6 +8,7 @@ export function registerCaretakerRoutes(api: ContractRouter): void {
     .get('/caretakers', c.list)
     .post('/caretakers', c.create)
     .get('/caretakers/:id', c.get)
+    .get('/caretakers/:id/documents/:kind', c.document)
     .post('/caretakers/:id/approve', c.approve)
     .post('/caretakers/:id/reject', c.reject)
     .put('/caretakers/:id/deactivate', c.deactivate)

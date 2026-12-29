@@ -1,4 +1,4 @@
-import type { FamilyMember, Pagination } from '@fc/contracts';
+import type { FamilyMember, FamilyMemberDetail, Pagination, SignedUrl } from '@fc/contracts';
 import { getDb } from '../../config/database';
 import { writeAudit } from '../../common/audit';
 import type { AuthContext, RequestMeta } from '../../common/context';
@@ -8,6 +8,7 @@ import { sortOf } from '../../common/schemas';
 import { govIdColumns, govIdHash, normalizeGovId } from '../../common/utils/gov-id';
 import type { GovernmentIdType } from '../../generated/prisma/enums';
 import { hashPassword } from '../auth/password';
+import { accountDocuments } from '../accounts/account-documents';
 import { ADMIN_FORM_FIELDS, explainUniqueViolation, planIdentity, saveAccount, type Identity } from '../accounts/identity';
 import { generatePassword, sendWelcomeSms } from '../accounts/new-account';
 import { uploadClaims } from '../uploads/uploads.service';
@@ -46,7 +47,25 @@ async function member(id: string): Promise<FamilyMember> {
   return toFamilyMember(row);
 }
 
+/** One-line address from the stored parts (family registration may not collect one). */
+const addressLine = (a: { addressStreet: string | null; addressCity: string | null; addressState: string | null; addressPincode: string | null }): string =>
+  [a.addressStreet, a.addressCity, a.addressState, a.addressPincode].filter(Boolean).join(', ');
+
 export const familyMembersService = {
+  /** GET /family-members/:id (admin): the review screen. Documents without links. */
+  async detail(id: string): Promise<FamilyMemberDetail> {
+    const db = getDb();
+    const [row, address, docs] = await Promise.all([repo.findMember(db, id), repo.findAddress(db, id), accountDocuments.list('family', id)]);
+    if (!row || !docs) throw notFound();
+    const line = address ? addressLine(address) : '';
+    return { ...toFamilyMember(row), ...(line ? { address: line } : {}), selfRegistered: docs.selfRegistered, documents: docs.documents };
+  },
+
+  /** GET /family-members/:id/documents/:kind (admin): signed link (≤ 5 min), audited. */
+  openDocument(auth: AuthContext, id: string, kind: string, meta: RequestMeta): Promise<SignedUrl> {
+    return accountDocuments.open(auth, 'family', id, kind, meta);
+  },
+
   async list(f: FamilyListFilters): Promise<{ items: FamilyMember[]; pagination: Pagination }> {
     const sort = sortOf(f.sort, SORTS, { field: 'registered', dir: 'desc' });
     const { rows, total } = await repo.list(getDb(), { search: f.search, ...(f.status ? { status: f.status } : {}), ...(f.relationship ? { relationship: f.relationship } : {}) }, sort, f.page, f.limit);

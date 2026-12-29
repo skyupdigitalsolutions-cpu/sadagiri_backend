@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import { authOf, metaOf } from '../../common/context';
 import { sendData, sendPage } from '../../common/http';
-import { idParam } from '../../common/schemas';
+import { documentKindParam, idParam } from '../../common/schemas';
 import { parse, parseBoth } from '../../common/validation';
 import { accountLifecycle } from '../accounts/account-lifecycle';
 import { checkMobileQuery, rejectBody, staffCreateBody, staffCreateExtras, staffListQuery, staffLookupQuery } from './caretakers.schemas';
@@ -16,6 +16,10 @@ export const caretakersController = {
   create: (async (req, res) => {
     const [body, extras] = parseBoth(staffCreateBody, staffCreateExtras, req.body);
     sendData(res, await svc.create(authOf(req), body, extras, metaOf(req)), 201);
+  }) satisfies RequestHandler,
+
+  document: (async (req, res) => {
+    sendData(res, await svc.openDocument(authOf(req), idParam(req.params), documentKindParam(req.params), metaOf(req)));
   }) satisfies RequestHandler,
 
   get: (async (req, res) => {

@@ -67,6 +67,11 @@ export const caretakersRepository = {
     return db.user.findFirst({ where: { id, role: { in: STAFF } }, select: staffMemberSelect });
   },
 
+  /** Registration details shown on the profile only (doctor's clinic, caretaker's experience). */
+  findProfileExtras(db: Client, id: string) {
+    return db.user.findFirst({ where: { id, role: { in: STAFF } }, select: { clinic: true, experience: true } });
+  },
+
   currentPatients(db: Client, staffId: string) {
     return db.patientAssignment.findMany({
       where: { staffId, unassignedAt: null },

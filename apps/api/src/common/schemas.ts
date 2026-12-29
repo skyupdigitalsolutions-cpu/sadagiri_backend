@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ACCOUNT_DOCUMENT_KINDS, type AccountDocumentKind } from '@fc/contracts';
 import { mobileSchema } from '@fc/validation';
 import { notFound } from './errors';
 
@@ -13,6 +14,13 @@ export function idParam(params: Record<string, unknown>, name = 'id'): string {
   const v = params[name];
   if (!isUuid(v)) throw notFound();
   return v.toLowerCase();
+}
+
+/** `:kind` of …/documents/:kind: a known document kind, else 404 (like an unknown id). */
+export function documentKindParam(params: Record<string, unknown>): AccountDocumentKind {
+  const v = params.kind;
+  if (typeof v !== 'string' || !(ACCOUNT_DOCUMENT_KINDS as readonly string[]).includes(v)) throw notFound();
+  return v as AccountDocumentKind;
 }
 
 /** PageQuery (packages/contracts envelope.ts): page, limit (≤ 100), search, sort "field:asc|desc". */

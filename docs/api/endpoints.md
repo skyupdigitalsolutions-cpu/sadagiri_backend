@@ -2,7 +2,7 @@
 
 Generated from `packages/contracts/src/endpoints.ts` by `node scripts/check-api-contract.mjs --docs`. Do not edit by hand.
 
-Base path `/api/v1`. 117 endpoints. Conventions (envelope, errors, headers, pagination, uploads): [README.md](README.md). Real-time events: [realtime.md](realtime.md).
+Base path `/api/v1`. 120 endpoints. Conventions (envelope, errors, headers, pagination, uploads): [README.md](README.md). Real-time events: [realtime.md](realtime.md).
 
 Access: `public` no sign-in · `any` any signed-in user · `admin` admin and super admin · `super_admin` · `staff` caretaker, nurse, doctor · `doctor` · `family`. ✱ = accepts `Idempotency-Key`.
 
@@ -73,8 +73,9 @@ Access: `public` no sign-in · `any` any signed-in user · `admin` admin and sup
 |---|---|---|---|---|---|
 | `GET /caretakers`<br>Care team list (caretakers, nurses, doctors) | admin | query: StaffListQuery | `Paged&lt;StaffMember&gt;` | admin-web |  |
 | `POST /caretakers`<br>Add a care team member (active at once) | admin | body: `StaffCreateRequest` | `StaffMember` | admin-web |  |
-| `GET /caretakers/:id`<br>Care team member profile | admin | — | `StaffDetail` | admin-web |  |
-| `POST /caretakers/:id/approve`<br>Approve a registration | admin | — | `{ status: string }` | admin-web |  |
+| `GET /caretakers/:id`<br>Care team member profile | admin | — | `StaffDetail` | admin-web | documents: kind, file name, type, size, upload date only (no links). |
+| `GET /caretakers/:id/documents/:kind`<br>Signed URL to view an uploaded document | admin | — | `SignedUrl` | admin-web | kind: id_document. Valid for 5 minutes at most. Logged in the audit trail. Unknown member, kind or missing file → NOT_FOUND. |
+| `POST /caretakers/:id/approve`<br>Approve a registration | admin | — | `{ status: string }` | admin-web | DOCUMENTS_MISSING when a self-registered applicant has no government ID file. |
 | `POST /caretakers/:id/reject`<br>Reject a registration | admin | body: `{ reason: string }` | `{ status: string }` | admin-web |  |
 | `PUT /caretakers/:id/deactivate`<br>Deactivate | admin | — | `{ status: string }` | admin-web | Revokes sessions; emits account:deactivated. |
 | `PUT /caretakers/:id/reactivate`<br>Reactivate | admin | — | `{ status: string }` | admin-web |  |
@@ -82,7 +83,9 @@ Access: `public` no sign-in · `any` any signed-in user · `admin` admin and sup
 | `GET /staff/lookup`<br>Staff picker | admin | query: role | `Array&lt;Ref & { role: StaffRole }&gt;` | admin-web |  |
 | `GET /family-members`<br>Family accounts | admin | query: FamilyListQuery | `Paged&lt;FamilyMember&gt;` | admin-web |  |
 | `POST /family-members`<br>Add a family member (active at once) | admin | body: `FamilyCreateRequest` | `FamilyMember` | admin-web | FAMILY_LIMIT_REACHED if the patient already has one. |
-| `POST /family-members/:id/approve`<br>Approve an access request | admin | — | `{ status: string }` | admin-web |  |
+| `GET /family-members/:id`<br>Family member for review | admin | — | `FamilyMemberDetail` | admin-web | documents: kind, file name, type, size, upload date only (no links). |
+| `GET /family-members/:id/documents/:kind`<br>Signed URL to view an uploaded document | admin | — | `SignedUrl` | admin-web | kind: id_document \| relationship_proof. Valid for 5 minutes at most. Logged in the audit trail. Unknown member, kind or missing file → NOT_FOUND. |
+| `POST /family-members/:id/approve`<br>Approve an access request | admin | — | `{ status: string }` | admin-web | DOCUMENTS_MISSING when a self-registered applicant lacks the ID or relationship proof file. |
 | `POST /family-members/:id/reject`<br>Reject an access request | admin | body: `{ reason: string }` | `{ status: string }` | admin-web |  |
 | `PUT /family-members/:id/deactivate`<br>Deactivate | admin | — | `{ status: string }` | admin-web | Emits account:deactivated. |
 | `PUT /family-members/:id/reactivate`<br>Reactivate | admin | — | `{ status: string }` | admin-web |  |

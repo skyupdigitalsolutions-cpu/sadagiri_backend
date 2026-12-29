@@ -22,6 +22,11 @@ export interface SignOptions {
   expiresIn?: number;
   /** `thumbnail` signs the file's thumbnailKey (JPEG) instead of the original. */
   variant?: 'original' | 'thumbnail';
+  /**
+   * Expire exactly `expiresIn` seconds from now, without the minute rounding that lets caches reuse a URL
+   * (which can add up to a minute). For sensitive files with a hard limit (applicant ID documents).
+   */
+  exact?: boolean;
 }
 
 export interface SignedFileUrl {

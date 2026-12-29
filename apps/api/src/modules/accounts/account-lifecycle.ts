@@ -10,6 +10,7 @@ import { rooms } from '../../realtime/rooms';
 import { authRepository } from '../auth/auth.repository';
 import { markSessionsRevoked } from '../auth/session-revocation';
 import { notify } from '../notifications/notify';
+import { accountDocuments } from './account-documents';
 
 /**
  * Status changes of care team and family accounts by an admin (approve, reject, deactivate, reactivate,
@@ -58,12 +59,17 @@ async function afterCommit(revoked: string[], reason: 'deactivated' | 'access_re
 }
 
 export const accountLifecycle = {
-  /** pending_approval → active. Family: the pending link becomes the patient's active family link. */
+  /**
+   * pending_approval → active. Family: the pending link becomes the patient's active family link.
+   * DOCUMENTS_MISSING when a self-registered applicant's required document is missing (account-documents.ts).
+   */
   async approve(auth: AuthContext, kind: AccountKind, id: string, meta: RequestMeta): Promise<{ status: 'active' }> {
     try {
       await getDb().$transaction(async (tx) => {
         const t = await load(tx, kind, id);
         if (t.accountStatus !== 'pending_approval') throw alreadyProcessed(t.accountStatus);
+        // Self-registered applicants are approved only with their required documents on file.
+        await accountDocuments.assertComplete(tx, kind, id);
         const now = new Date();
 
         let patientName: string | null = null;

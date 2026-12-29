@@ -2,7 +2,7 @@ import type { RequestHandler } from 'express';
 import { rejectReasonSchema } from '@fc/validation';
 import { authOf, metaOf } from '../../common/context';
 import { sendData, sendPage } from '../../common/http';
-import { idParam } from '../../common/schemas';
+import { documentKindParam, idParam } from '../../common/schemas';
 import { parse, parseBoth } from '../../common/validation';
 import { accountLifecycle } from '../accounts/account-lifecycle';
 import { caretakersService } from '../caretakers/caretakers.service';
@@ -13,6 +13,14 @@ export const familyMembersController = {
   list: (async (req, res) => {
     const { items, pagination } = await svc.list(parse(familyListQuery, req.query));
     sendPage(res, items, pagination);
+  }) satisfies RequestHandler,
+
+  get: (async (req, res) => {
+    sendData(res, await svc.detail(idParam(req.params)));
+  }) satisfies RequestHandler,
+
+  document: (async (req, res) => {
+    sendData(res, await svc.openDocument(authOf(req), idParam(req.params), documentKindParam(req.params), metaOf(req)));
   }) satisfies RequestHandler,
 
   create: (async (req, res) => {

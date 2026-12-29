@@ -67,6 +67,10 @@ export const familyMembersRepository = {
     return db.user.findFirst({ where: { id, role: 'family' }, select: familyMemberSelect });
   },
 
+  findAddress(db: Client, id: string) {
+    return db.user.findFirst({ where: { id, role: 'family' }, select: { addressStreet: true, addressCity: true, addressState: true, addressPincode: true } });
+  },
+
   findPatient(db: Client, id: string) {
     return db.patient.findUnique({
       where: { id },

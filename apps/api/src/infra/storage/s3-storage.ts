@@ -81,8 +81,9 @@ export class S3Storage implements FileStorage {
     const ttl = opts.expiresIn ?? env.FILE_URL_TTL_SECONDS;
     // Signed at the start of the current minute, so the same file gets the same URL for up to a minute and
     // image caches can reuse it (as the local driver does). The link still lives at least `ttl` seconds.
+    // With `exact`, signed now: the link lives exactly `ttl` seconds.
     const nowMs = Date.now();
-    const signingDate = new Date(Math.floor(nowMs / 60_000) * 60_000);
+    const signingDate = opts.exact ? new Date(nowMs) : new Date(Math.floor(nowMs / 60_000) * 60_000);
     const expiresIn = ttl + Math.ceil((nowMs - signingDate.getTime()) / 1000);
     const disposition = opts.disposition === 'inline' && target.mimeType.startsWith('image/') ? 'inline' : 'attachment';
     const url = await this.presign(

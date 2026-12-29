@@ -182,9 +182,18 @@ export const ERROR_CODES = [
   'VISIT_CLOSED',
   'APP_UPDATE_REQUIRED',
   'RATE_LIMITED',
+  'DOCUMENTS_MISSING',
   'NETWORK_ERROR',
   'TIMEOUT',
   'SERVER_ERROR',
   'UNKNOWN',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
+
+/**
+ * Documents an applicant uploads with their registration, which an admin opens before approving
+ * (GET /family-members/:id/documents/:kind, GET /caretakers/:id/documents/:kind).
+ * Family: government ID + proof of relationship. Caretaker, nurse, doctor: government ID.
+ */
+export const ACCOUNT_DOCUMENT_KINDS = ['id_document', 'relationship_proof'] as const;
+export type AccountDocumentKind = (typeof ACCOUNT_DOCUMENT_KINDS)[number];

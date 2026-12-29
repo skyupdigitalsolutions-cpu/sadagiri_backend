@@ -101,8 +101,12 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
   /* ───────────── Care team and family accounts (admin) ───────────── */
   { method: 'GET', path: '/caretakers', access: ['admin'], summary: 'Care team list (caretakers, nurses, doctors)', query: 'StaffListQuery', response: 'Paged<StaffMember>' },
   { method: 'POST', path: '/caretakers', access: ['admin'], summary: 'Add a care team member (active at once)', body: 'StaffCreateRequest', response: 'StaffMember' },
-  { method: 'GET', path: '/caretakers/:id', access: ['admin'], summary: 'Care team member profile', response: 'StaffDetail' },
-  { method: 'POST', path: '/caretakers/:id/approve', access: ['admin'], summary: 'Approve a registration', response: '{ status: string }' },
+  { method: 'GET', path: '/caretakers/:id', access: ['admin'], summary: 'Care team member profile', response: 'StaffDetail', notes: 'documents: kind, file name, type, size, upload date only (no links).' },
+  {
+    method: 'GET', path: '/caretakers/:id/documents/:kind', access: ['admin'], summary: 'Signed URL to view an uploaded document', response: 'SignedUrl',
+    notes: 'kind: id_document. Valid for 5 minutes at most. Logged in the audit trail. Unknown member, kind or missing file → NOT_FOUND.',
+  },
+  { method: 'POST', path: '/caretakers/:id/approve', access: ['admin'], summary: 'Approve a registration', response: '{ status: string }', notes: 'DOCUMENTS_MISSING when a self-registered applicant has no government ID file.' },
   { method: 'POST', path: '/caretakers/:id/reject', access: ['admin'], summary: 'Reject a registration', body: '{ reason: string }', response: '{ status: string }' },
   { method: 'PUT', path: '/caretakers/:id/deactivate', access: ['admin'], summary: 'Deactivate', response: '{ status: string }', notes: 'Revokes sessions; emits account:deactivated.' },
   { method: 'PUT', path: '/caretakers/:id/reactivate', access: ['admin'], summary: 'Reactivate', response: '{ status: string }' },
@@ -110,7 +114,12 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
   { method: 'GET', path: '/staff/lookup', access: ['admin'], summary: 'Staff picker', query: 'role', response: 'Array<Ref & { role: StaffRole }>' },
   { method: 'GET', path: '/family-members', access: ['admin'], summary: 'Family accounts', query: 'FamilyListQuery', response: 'Paged<FamilyMember>' },
   { method: 'POST', path: '/family-members', access: ['admin'], summary: 'Add a family member (active at once)', body: 'FamilyCreateRequest', response: 'FamilyMember', notes: 'FAMILY_LIMIT_REACHED if the patient already has one.' },
-  { method: 'POST', path: '/family-members/:id/approve', access: ['admin'], summary: 'Approve an access request', response: '{ status: string }' },
+  { method: 'GET', path: '/family-members/:id', access: ['admin'], summary: 'Family member for review', response: 'FamilyMemberDetail', notes: 'documents: kind, file name, type, size, upload date only (no links).' },
+  {
+    method: 'GET', path: '/family-members/:id/documents/:kind', access: ['admin'], summary: 'Signed URL to view an uploaded document', response: 'SignedUrl',
+    notes: 'kind: id_document | relationship_proof. Valid for 5 minutes at most. Logged in the audit trail. Unknown member, kind or missing file → NOT_FOUND.',
+  },
+  { method: 'POST', path: '/family-members/:id/approve', access: ['admin'], summary: 'Approve an access request', response: '{ status: string }', notes: 'DOCUMENTS_MISSING when a self-registered applicant lacks the ID or relationship proof file.' },
   { method: 'POST', path: '/family-members/:id/reject', access: ['admin'], summary: 'Reject an access request', body: '{ reason: string }', response: '{ status: string }' },
   { method: 'PUT', path: '/family-members/:id/deactivate', access: ['admin'], summary: 'Deactivate', response: '{ status: string }', notes: 'Emits account:deactivated.' },
   { method: 'PUT', path: '/family-members/:id/reactivate', access: ['admin'], summary: 'Reactivate', response: '{ status: string }' },

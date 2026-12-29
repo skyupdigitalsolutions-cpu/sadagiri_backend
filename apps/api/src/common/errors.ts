@@ -35,6 +35,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   VISIT_CLOSED: 409,
   APP_UPDATE_REQUIRED: 426,
   RATE_LIMITED: 429,
+  DOCUMENTS_MISSING: 409,
   // Client-side codes; the server only ever sends SERVER_ERROR of these.
   NETWORK_ERROR: 503,
   TIMEOUT: 504,

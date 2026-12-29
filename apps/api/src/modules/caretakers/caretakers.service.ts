@@ -1,4 +1,4 @@
-import type { Pagination, Ref, StaffDetail, StaffMember, StaffRole } from '@fc/contracts';
+import type { Pagination, Ref, SignedUrl, StaffDetail, StaffMember, StaffRole } from '@fc/contracts';
 import { getDb } from '../../config/database';
 import { writeAudit } from '../../common/audit';
 import type { AuthContext, RequestMeta } from '../../common/context';
@@ -9,6 +9,7 @@ import { govIdColumns, govIdHash, normalizeGovId } from '../../common/utils/gov-
 import { istDate, istInstant, istMonthBounds } from '../../common/utils/ist';
 import type { Designation, GovernmentIdType } from '../../generated/prisma/enums';
 import { hashPassword } from '../auth/password';
+import { accountDocuments } from '../accounts/account-documents';
 import { ADMIN_FORM_FIELDS, explainUniqueViolation, planIdentity, saveAccount, type Identity } from '../accounts/identity';
 import { generatePassword, sendWelcomeSms } from '../accounts/new-account';
 import { uploadClaims } from '../uploads/uploads.service';
@@ -47,12 +48,15 @@ export const caretakersService = {
     const base = await member(id);
     const today = istDate();
     const [monthStart, monthEnd] = istMonthBounds();
-    const [patients, completed, reviewed, recent] = await Promise.all([
+    const [patients, completed, reviewed, recent, extras, docs] = await Promise.all([
       repo.currentPatients(db, id),
       repo.completedVisitsBetween(db, id, monthStart, monthEnd),
       repo.reviewedUpdatesSince(db, id, new Date(Date.now() - REVIEW_WINDOW_MS)),
       repo.recentVisits(db, id, today),
+      repo.findProfileExtras(db, id),
+      accountDocuments.list('staff', id),
     ]);
+    if (!docs) throw notFound();
     const clock = await visitClock();
     const upcoming = await repo.upcomingVisits(db, id, patients.map((p) => p.patient.id), today);
 
@@ -62,6 +66,10 @@ export const caretakersService = {
 
     return {
       ...base,
+      ...(base.role === 'doctor' && extras?.clinic ? { clinic: extras.clinic } : {}),
+      ...(base.role === 'caretaker' && extras?.experience ? { experience: extras.experience } : {}),
+      selfRegistered: docs.selfRegistered,
+      documents: docs.documents,
       patients: patients.map(({ patient }) => ({
         _id: patient.id,
         name: patient.name,
@@ -76,6 +84,11 @@ export const caretakersService = {
       },
       recentVisits: recent.map((v) => toVisit(v, clock)),
     };
+  },
+
+  /** GET /caretakers/:id/documents/:kind (admin): signed link (≤ 5 min), audited. */
+  openDocument(auth: AuthContext, id: string, kind: string, meta: RequestMeta): Promise<SignedUrl> {
+    return accountDocuments.open(auth, 'staff', id, kind, meta);
   },
 
   /**

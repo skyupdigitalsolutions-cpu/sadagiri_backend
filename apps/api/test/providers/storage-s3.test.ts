@@ -52,6 +52,18 @@ describe('S3Storage (mocked SDK)', () => {
     }
   });
 
+  it('signedUrl with exact: signed now, expiring exactly expiresIn seconds later (applicant documents)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T10:00:42.500Z') });
+    try {
+      const { presign, storage } = mocked();
+      const signed = await storage.signedUrl(photo, { disposition: 'inline', expiresIn: 300, exact: true });
+      expect(signed.expiresIn).toBe(300);
+      expect(presign.mock.calls[0]![2]).toEqual({ expiresIn: 300, signingDate: new Date('2026-12-24T10:00:42.500Z') });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('the thumbnail variant signs the thumbnail key as a JPEG; PDFs always download', async () => {
     const { presign, storage } = mocked();
     await storage.signedUrl(photo, { disposition: 'inline', variant: 'thumbnail' });

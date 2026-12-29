@@ -67,7 +67,9 @@ export class LocalDiskStorage implements FileStorage {
     const now = Math.floor(Date.now() / 1000);
     // Expiry rounded up to the next minute: the same file gets the same URL for up to a minute, so
     // browsers and image caches can reuse it instead of refetching on every response.
-    const expiresAt = Math.ceil((now + (opts.expiresIn ?? env.FILE_URL_TTL_SECONDS)) / 60) * 60;
+    // With `exact`, no rounding: the link lives exactly `expiresIn` seconds.
+    const ttl = opts.expiresIn ?? env.FILE_URL_TTL_SECONDS;
+    const expiresAt = opts.exact ? now + ttl : Math.ceil((now + ttl) / 60) * 60;
     if (opts.variant === 'thumbnail' && !file.thumbnailKey) throw new Error(`Upload ${file.id} has no thumbnail`);
     const token = createFileToken({ f: file.id, d: opts.disposition === 'inline' ? 'i' : 'a', e: expiresAt, ...(opts.variant === 'thumbnail' ? { v: 't' as const } : {}) });
     return { url: `${env.PUBLIC_BASE_URL}${FILES_ROUTE}/${token}`, expiresIn: expiresAt - now };

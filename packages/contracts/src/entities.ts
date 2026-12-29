@@ -1,4 +1,5 @@
 import type {
+  AccountDocumentKind,
   AccountStatus,
   GovIdType,
   RejectionCategory,
@@ -245,7 +246,27 @@ export interface StaffMember {
   rejectionReason?: string | null;
 }
 
+/**
+ * One document of an account under review. Never carries a link: the admin opens it through
+ * `…/documents/:kind`, which signs a short-lived URL and records the access in the audit trail.
+ */
+export interface AccountDocument {
+  kind: AccountDocumentKind;
+  /** Approval is refused while a required document is missing (self-registered applicants). */
+  required: boolean;
+  /** null = not uploaded. */
+  file: { fileName: string; fileType: string; fileSize: number; uploadedAt: IsoDate } | null;
+}
+
 export interface StaffDetail extends StaffMember {
+  /** Doctors: clinic or hospital, when given at registration. */
+  clinic?: string;
+  /** Caretakers: experience, when given at registration. */
+  experience?: string;
+  /** Registered through the care app (needs approval); false = added by an admin. */
+  selfRegistered: boolean;
+  /** Government ID (`id_document`). */
+  documents: AccountDocument[];
   patients: Array<Ref & { patientCode: string; nextVisitAt: IsoDate | null }>;
   stats: { visitsThisMonth: number; onTimeRate: number; approvalRate: number; avgReviewHours: number };
   recentVisits: Visit[];
@@ -265,6 +286,15 @@ export interface FamilyMember {
   govIdLastFour?: string;
   proofFileName?: string;
   rejectionReason?: string | null;
+}
+
+/** GET /family-members/:id: what the admin needs to review an access request. */
+export interface FamilyMemberDetail extends FamilyMember {
+  address?: string;
+  /** Registered through a family app (needs approval); false = added by an admin. */
+  selfRegistered: boolean;
+  /** Government ID (`id_document`) and proof of relationship (`relationship_proof`). */
+  documents: AccountDocument[];
 }
 
 export interface Activity {

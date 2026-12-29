@@ -1,0 +1,81 @@
+{
+  "button": "Review",
+  "buttonLabel": "Review {{name}}’s registration",
+  "viewDocuments": "View details and documents",
+  "title": {
+    "review": "Review registration",
+    "view": "Registration details"
+  },
+  "subtitle": "{{role}} · registered {{date}}",
+  "loadFailed": "We couldn’t load this registration. Try again.",
+  "status": {
+    "approved": "Approved {{date}}",
+    "rejected": "Rejected: {{reason}}",
+    "adminAdded": "Added by an admin"
+  },
+  "details": {
+    "heading": "Person details",
+    "name": "Name",
+    "role": "Role",
+    "mobile": "Mobile",
+    "email": "Email",
+    "address": "Address",
+    "registered": "Registered",
+    "govId": "Government ID",
+    "govIdMasked": "{{type}} ending {{last}}",
+    "relationship": "Relationship",
+    "patient": "Linked patient",
+    "registrationNumber": "Registration number",
+    "specialisation": "Specialisation",
+    "clinic": "Clinic or hospital",
+    "qualification": "Qualification",
+    "experience": "Experience",
+    "notGiven": "Not given"
+  },
+  "documents": {
+    "heading": "Documents",
+    "id_document": "Government ID proof",
+    "relationship_proof": "Proof of relationship",
+    "view": "View",
+    "viewLabel": "View {{document}}",
+    "notUploaded": "Not uploaded",
+    "required": "Required",
+    "meta": "{{type}} · {{size}} · uploaded {{date}}",
+    "pdf": "PDF",
+    "image": "Image ({{format}})",
+    "sizeKb": "{{size}} KB",
+    "sizeMb": "{{size}} MB",
+    "adminAdded": "This account was added by an admin, so documents are optional.",
+    "missing": "A required document is missing, so this registration can’t be approved. Reject it with a reason, or ask the person to register again with all documents.",
+    "audit": "Each document you open is recorded in the audit log.",
+    "none": "No documents"
+  },
+  "check": {
+    "label": "I have checked the details and documents",
+    "hint": "Open each document and compare it with the details above before approving."
+  },
+  "reject": {
+    "title": "Reject this registration?",
+    "body": "<b>{{name}}</b> won’t be able to sign in. They will see your reason.",
+    "label": "Reason (the person will see it)"
+  },
+  "toast": {
+    "approved": "{{name}} approved",
+    "rejected": "{{name}}’s registration rejected"
+  },
+  "viewer": {
+    "loading": "Opening document…",
+    "failed": "The document couldn’t be opened. The link may have expired.",
+    "retry": "Get a new link",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomLevel": "{{percent}}%",
+    "rotate": "Rotate",
+    "reset": "Reset view",
+    "openTab": "Open in new tab",
+    "pdfHint": "If the PDF doesn’t show here (common on phones), open it in a new tab.",
+    "pdfInlineFailed": "This PDF can’t be shown here. Open it in a new tab.",
+    "expires": "The link works for 5 minutes. Click View again for a new one.",
+    "keys": "Keys: + and − zoom, R rotates, 0 resets."
+  }
+}
