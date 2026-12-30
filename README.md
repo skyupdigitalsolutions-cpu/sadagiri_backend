@@ -17,7 +17,7 @@ docs/               API conventions, deployment, decisions, specification
 
 ## Run it (Windows PowerShell, macOS or Linux)
 
-Requires **Node.js 22+** and PostgreSQL 17 (Redis is optional in development).
+Requires **Node.js 22.14.0 or later (Node 22)** and PostgreSQL 17 (Redis is optional in development).
 
 ```powershell
 npm ci

@@ -5,7 +5,9 @@
 # Every setting comes from the environment (docs/deploy.md); nothing secret is baked into the image.
 # No BuildKit cache mounts: Railway accepts them only with the service ID hard-coded in the mount id.
 
-ARG NODE_VERSION=22.12.0
+# 22.14.0 or later: argon2's prebuilt Linux binary crashes on 22.12.0 and npm ci then tries to compile it, which
+# the slim image can't (no Python or build tools, on purpose). Keep this on Node 22 (package.json engines).
+ARG NODE_VERSION=22.24.0
 
 # ── base: Debian slim + OpenSSL (Prisma's migration engine) and CA certificates (S3, FCM, MSG91 over TLS)
 FROM node:${NODE_VERSION}-bookworm-slim AS base
