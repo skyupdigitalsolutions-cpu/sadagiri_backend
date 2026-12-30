@@ -35,6 +35,10 @@ export class S3Storage implements FileStorage {
       ...(config.endpoint ? { endpoint: config.endpoint } : {}),
       forcePathStyle: config.forcePathStyle,
       credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+      // Checksums only where S3 requires them. The SDK's default (WHEN_SUPPORTED) adds CRC headers to uploads and
+      // `x-amz-checksum-mode` to presigned downloads, which some S3-compatible stores reject or handle differently.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
     }),
     private readonly presign: Presign = getSignedUrl,
   ) {}

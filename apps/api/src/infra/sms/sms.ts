@@ -3,7 +3,8 @@ import { logger } from '../../common/logger';
 import { registerJob } from '../../jobs/queue';
 
 /**
- * SMS. Development (SMS_PROVIDER=console, refused in production by env.ts) writes the message to the API log.
+ * SMS. Development (SMS_PROVIDER=console, refused in production by env.ts unless APP_ENV=staging, a test
+ * deployment with sample data) writes the message to the API log only; it never reaches an API response.
  * Production uses MSG91 with DLT-registered templates: in India every transactional SMS must match a template
  * registered on the DLT platform. Each template is created in the MSG91 dashboard with its DLT template id
  * (DLT_TE_ID) and sender id; the API sends MSG91's template id (MSG91_OTP_TEMPLATE_ID,

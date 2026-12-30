@@ -85,4 +85,15 @@ describe('S3Storage (mocked SDK)', () => {
     expect(u.searchParams.get('response-content-disposition')).toMatch(/^attachment; filename="rx.pdf"/);
     expect(u.searchParams.get('response-content-type')).toBe('application/pdf');
   });
+
+  it('Railway bucket settings: virtual-hosted URL, region auto, plain presigned GET', async () => {
+    const storage = new S3Storage({ ...config, bucket: 'fc-bucket-a1b2', region: 'auto', endpoint: 'https://t3.storageapi.dev', forcePathStyle: false });
+    const { url } = await storage.signedUrl(rx, { disposition: 'attachment', expiresIn: 300, exact: true });
+    const u = new URL(url);
+    expect(`${u.origin}${u.pathname}`).toBe('https://fc-bucket-a1b2.t3.storageapi.dev/prescription/2026/12/b.pdf');
+    expect(u.searchParams.get('X-Amz-Credential')).toMatch(/^AKIDTEST\/\d{8}\/auto\/s3\/aws4_request$/);
+    expect(u.searchParams.get('X-Amz-Expires')).toBe('300');
+    // Only the standard SigV4 query and the response overrides: nothing S3-compatible stores may reject.
+    expect([...u.searchParams.keys()].filter((k) => !/^(X-Amz-(Algorithm|Content-Sha256|Credential|Date|Expires|SignedHeaders|Signature)|x-id|response-content-(type|disposition))$/.test(k))).toEqual([]);
+  });
 });

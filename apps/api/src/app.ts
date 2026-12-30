@@ -9,6 +9,7 @@ import { getRedis } from './config/redis';
 import { logger } from './common/logger';
 import { isShuttingDown } from './common/lifecycle';
 import { requestContext } from './common/middleware/request-context';
+import { clientIpFromHeader } from './common/middleware/client-ip';
 import { apiRateLimit } from './common/middleware/rate-limit';
 import { errorHandler, notFoundHandler } from './common/middleware/error-handler';
 import { buildApiRouter } from './routes';
@@ -31,6 +32,8 @@ export function createApp(): App {
   app.set('trust proxy', env.TRUST_PROXY);
   app.set('query parser', 'extended');
 
+  // Behind a proxy that overwrites one client-IP header (Railway: x-real-ip), req.ip comes from it.
+  if (env.CLIENT_IP_HEADER) app.use(clientIpFromHeader(env.CLIENT_IP_HEADER));
   app.use(requestContext);
   app.use(
     pinoHttp({

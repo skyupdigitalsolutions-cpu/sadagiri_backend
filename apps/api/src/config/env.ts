@@ -32,10 +32,22 @@ export function parseServiceAccount(raw: string | undefined): { projectId: strin
 const EnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    /**
+     * Which kind of production deployment this is. `staging` is a test deployment holding sample data only: it
+     * may keep SMS and push on the server log (console) instead of real providers. Everything else stays at
+     * production strength. Never a default: it must be set on purpose, and only together with NODE_ENV=production.
+     */
+    APP_ENV: z.preprocess(emptyToUndefined, z.enum(['production', 'staging']).optional()),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     /** Number of proxy hops to trust for req.ip (0 = none). Set to 1 behind one load balancer. */
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    /**
+     * Take the client IP from this one request header instead (e.g. `x-real-ip` on Railway, whose edge proxy
+     * overwrites it on every request, while its proxy hop count is not fixed). Only for platforms that replace the
+     * header; set it with TRUST_PROXY=0. Empty = use the connection address (and TRUST_PROXY).
+     */
+    CLIENT_IP_HEADER: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z0-9-]+$/, 'must be a lower-case header name').optional()),
     /** Longest a graceful shutdown may take before the process exits anyway (keep below the platform's stop timeout). */
     SHUTDOWN_TIMEOUT_SECONDS: z.coerce.number().int().min(1).max(120).default(25),
 
@@ -95,11 +107,15 @@ const EnvSchema = z
     FCM_SERVICE_ACCOUNT_JSON: optionalString,
   })
   .superRefine((env, ctx) => {
+    if (env.APP_ENV && env.NODE_ENV !== 'production') ctx.addIssue({ code: 'custom', path: ['APP_ENV'], message: 'is only used with NODE_ENV=production' });
+    if (env.CLIENT_IP_HEADER && env.TRUST_PROXY > 0) ctx.addIssue({ code: 'custom', path: ['CLIENT_IP_HEADER'], message: 'use either CLIENT_IP_HEADER or TRUST_PROXY, not both' });
     if (env.NODE_ENV !== 'production') return;
+    // A test deployment (sample data only) may keep SMS and push on the server log; nothing else is relaxed.
+    const staging = env.APP_ENV === 'staging';
     if (env.STORAGE_DRIVER === 'local') ctx.addIssue({ code: 'custom', path: ['STORAGE_DRIVER'], message: 'local disk storage is for development only' });
     if (!env.REDIS_URL) ctx.addIssue({ code: 'custom', path: ['REDIS_URL'], message: 'is required in production' });
-    if (env.SMS_PROVIDER === 'console') ctx.addIssue({ code: 'custom', path: ['SMS_PROVIDER'], message: 'console is not allowed in production' });
-    if (env.PUSH_PROVIDER === 'console') ctx.addIssue({ code: 'custom', path: ['PUSH_PROVIDER'], message: 'console is not allowed in production (use fcm)' });
+    if (env.SMS_PROVIDER === 'console' && !staging) ctx.addIssue({ code: 'custom', path: ['SMS_PROVIDER'], message: 'console is not allowed in production (APP_ENV=staging allows it on a test deployment)' });
+    if (env.PUSH_PROVIDER === 'console' && !staging) ctx.addIssue({ code: 'custom', path: ['PUSH_PROVIDER'], message: 'console is not allowed in production (use fcm; APP_ENV=staging allows console on a test deployment)' });
     for (const o of env.CORS_ORIGINS) if (!o.startsWith('https://')) ctx.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message: `${o} is not https` });
     if (!env.PUBLIC_BASE_URL.startsWith('https://')) ctx.addIssue({ code: 'custom', path: ['PUBLIC_BASE_URL'], message: 'must be the https origin of the API' });
   })
@@ -136,4 +152,6 @@ function load(): Env {
 
 export const env: Env = load();
 export const isProd = env.NODE_ENV === 'production';
+/** A production-mode test deployment with sample data (APP_ENV=staging). Production protections all apply. */
+export const isStaging = isProd && env.APP_ENV === 'staging';
 export const isTest = env.NODE_ENV === 'test';

@@ -23,6 +23,8 @@ server.listen(env.PORT, () => {
     {
       port: env.PORT,
       env: env.NODE_ENV,
+      appEnv: env.APP_ENV ?? null,
+      clientIp: env.CLIENT_IP_HEADER ? `header ${env.CLIENT_IP_HEADER}` : `trust proxy ${env.TRUST_PROXY}`,
       redis: env.REDIS_URL ? 'on' : 'off (in-memory fallbacks)',
       storage: getStorage().driver,
       sms: env.SMS_PROVIDER,

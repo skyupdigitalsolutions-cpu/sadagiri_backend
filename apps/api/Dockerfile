@@ -3,6 +3,7 @@
 #   docker build -f apps/api/Dockerfile -t family-connect-api .
 #   docker run --env-file api.env -p 3000:3000 family-connect-api
 # Every setting comes from the environment (docs/deploy.md); nothing secret is baked into the image.
+# No BuildKit cache mounts: Railway accepts them only with the service ID hard-coded in the mount id.
 
 ARG NODE_VERSION=22.12.0
 
@@ -23,9 +24,10 @@ COPY packages/contracts/package.json packages/contracts/
 COPY packages/localization/package.json packages/localization/
 COPY packages/validation/package.json packages/validation/
 
-# ── build: all API dependencies, Prisma client generation, esbuild bundle (dist/server.js, dist/seed-prod.js)
+# ── build: all API dependencies (Linux builds of sharp, argon2 and esbuild from the lockfile), Prisma client
+#    generation, esbuild bundle (dist/server.js, dist/seed-prod.js, dist/seed-staging.js, dist/set-app-role-password.js)
 FROM manifests AS build
-RUN --mount=type=cache,target=/root/.npm npm ci -w @fc/api
+RUN npm ci -w @fc/api
 COPY packages/config packages/config
 COPY packages/contracts packages/contracts
 COPY packages/localization packages/localization
@@ -38,7 +40,7 @@ RUN DIRECT_DATABASE_URL=postgresql://build:build@localhost:5432/build npx prisma
 
 # ── prod-deps: runtime dependencies only (includes the prisma CLI for `migrate deploy`)
 FROM manifests AS prod-deps
-RUN --mount=type=cache,target=/root/.npm npm ci -w @fc/api --omit=dev \
+RUN npm ci -w @fc/api --omit=dev \
   && mkdir -p apps/api/node_modules \
   && rm -rf packages
 

@@ -15,13 +15,15 @@ Production is configured **only through environment variables**: no code changes
 | admin-web, family-web | Cloudflare Pages | `npm run build:admin`, `npm run build:family` |
 | care-mobile, family-mobile | EAS Build → Play Store / App Store | `apps/*/eas.json` |
 
+**Test deployment (sample data only): Railway**, one project in Singapore with the API, Postgres, Redis and a storage bucket. See §8. Production hosting is not decided yet; **DigitalOcean is not chosen for now.**
+
 ---
 
 ## 1. Environment variables
 
 ### 1.1 API (`apps/api`)
 
-The API validates everything at start-up and refuses to start with a list of all problems. In `NODE_ENV=production` it also refuses: local disk storage, console SMS, console push, a missing `REDIS_URL`, and any `CORS_ORIGINS` or `PUBLIC_BASE_URL` that isn't `https://`.
+The API validates everything at start-up and refuses to start with a list of all problems. In `NODE_ENV=production` it also refuses: local disk storage, console SMS, console push, a missing `REDIS_URL`, and any `CORS_ORIGINS` or `PUBLIC_BASE_URL` that isn't `https://`. The only exception is `APP_ENV=staging` (a test deployment with sample data, §8): it allows console SMS and push, which write to the server log only. Every other check stays on.
 
 **Required in production** = the API won't start in production without it (or without a non-default value).
 
@@ -32,9 +34,12 @@ The API validates everything at start-up and refuses to start with a list of all
 | `NODE_ENV` | yes | `production` turns on the production checks above, secure cookies and JSON logs. The image sets it. | `production` |
 | `PORT` | no (3000) | HTTP port inside the container | `3000` |
 | `LOG_LEVEL` | no (`info`) | Pino level: `fatal` `error` `warn` `info` `debug` `trace` `silent` | `info` |
-| `TRUST_PROXY` | yes, behind a proxy | Number of proxy hops in front of the API. Used for the client IP (rate limits, audit log). With one load balancer: `1`. Never higher than the real number of proxies. | `1` |
+| `APP_ENV` | no (empty) | Only with `NODE_ENV=production`. `staging` marks a **test deployment with sample data**: SMS and push may stay `console` (server log only; OTPs are never in an API response and there is no fixed OTP). Never set it on the real production service. | `staging` (Railway test only) |
+| `TRUST_PROXY` | yes, behind a proxy | Number of proxy hops in front of the API. Used for the client IP (rate limits, audit log). With one load balancer: `1`. Never higher than the real number of proxies. `0` when `CLIENT_IP_HEADER` is set. | `1` |
+| `CLIENT_IP_HEADER` | no | Take the client IP from this one header instead, for platforms whose edge **overwrites** it on every request (Railway: `x-real-ip`). Lower case. Only a single valid IP is accepted; anything else falls back to the connection address. Not together with `TRUST_PROXY`. | `x-real-ip` |
 | `SHUTDOWN_TIMEOUT_SECONDS` | no (25) | Longest a graceful shutdown may take after SIGTERM. Keep below the platform's stop timeout (Docker's default is 10 s: run with `--stop-timeout 30`). | `25` |
-| `RUN_MIGRATIONS` | no (`true`) | Container only. `false` skips `prisma migrate deploy` + `roles.sql` at start (when a release job runs them). | `true` |
+| `RUN_MIGRATIONS` | no (`true`) | Container only. `false` skips `prisma migrate deploy` + `roles.sql` (and the `fc_app` password) at start (when a release job runs them). | `true` |
+| `FC_APP_PASSWORD` | container, recommended | Password of the `fc_app` role. On every start, after `roles.sql`, the container sets it over `DIRECT_DATABASE_URL` (as a SCRAM verifier: the password itself never reaches the server). 32–128 characters of `A-Z a-z 0-9 - _` so it fits in `DATABASE_URL` unencoded. Without it, set the password by hand (§2 step 2). | (generated) |
 
 #### Database and Redis
 
@@ -113,6 +118,7 @@ Generate each with `node -e "console.log(require('crypto').randomBytes(48).toStr
 | `SEED_CONTACT_ADMIN_DESK` | no | Admin desk number shown in the apps (GET /app/config); written when the settings row is created, editable later in System Settings | `+918012345600` |
 | `SEED_CONTACT_HELPLINE` | no | Helpline number, same | `+918012345678` |
 | `SEED_CONTACT_EMERGENCY` | no (108) | Emergency number, same | `108` |
+| `SAMPLE_PASSWORD` | test deployment only, then **remove** | Password of every sample account created by `seed-staging` (§8.6): ≥ 12 chars, upper + lower case, digit, symbol; never a demo password (`Admin@123`, `Family@123`, `Care@123` are public) | (generated) |
 | `SEED_SUPER_ADMIN_*` | never | Development seed only (`npm run db:seed`); it resets that user's password on every run and refuses `NODE_ENV=production` | n/a |
 
 ### 1.2 Web apps (Cloudflare Pages)
@@ -176,7 +182,7 @@ Do it once for **staging**, run the pre-launch checklist (§6) there, then repea
    ```sql
    -- psql "$DIRECT_DATABASE_URL"
    \i apps/api/prisma/sql/roles.sql          -- creates fc_app and fc_readonly (LOGIN, no password yet)
-   ALTER ROLE fc_app PASSWORD '<generated>';  -- goes into DATABASE_URL
+   ALTER ROLE fc_app PASSWORD '<generated>';  -- goes into DATABASE_URL (or set FC_APP_PASSWORD: the container does it)
    ALTER ROLE fc_readonly PASSWORD '<generated>';
    ```
    With Supabase's pooler the user name becomes `fc_app.<project-ref>`.
@@ -326,3 +332,138 @@ A single user's sessions end when their password is changed (other devices are s
 - [ ] Rate limits verified (OTP: repeated requests return 429)
 - [ ] Audit log records sign-ins, approvals and prescription downloads
 - [ ] Secrets stored in the password manager with two owners; `GOV_ID_ENCRYPTION_KEY` backed up offline
+
+---
+
+## 8. Railway test deployment (sample data only)
+
+A public **test** deployment on Railway: one project in **Singapore** with four services. It holds **sample data only, never real patient details** (no real names, mobiles, ID numbers, photos or prescriptions). Decisions: ADR `docs/decisions/0015-railway-test-deployment.md`.
+
+| Service name (exactly) | What | Public networking |
+|---|---|---|
+| `api` | GitHub repo `sadagiri_backend`, Dockerfile build | yes: generate a `*.up.railway.app` domain |
+| `Postgres` | Railway PostgreSQL (17) | **no** (no TCP proxy) |
+| `Redis` | Railway Redis | **no** |
+| `Bucket` | Railway storage bucket (private; Railway has no public buckets) | n/a |
+
+Configuration lives in the **dashboard**. There is deliberately no `railway.json` / `railway.toml`: Railway has deprecated config-as-code files (supported for existing services until 1 January 2027).
+
+### 8.1 Create the project
+
+1. New project → region **Southeast Asia (Singapore)**. Set it as the default region for every service.
+2. Add **PostgreSQL** and rename the service to `Postgres`. Add **Redis**, rename it to `Redis`. Add a **Bucket**, rename it to `Bucket` (pick the nearest region offered; it can't be changed later). Don't enable public access on any of them.
+3. Add a service from GitHub → `sadagiri_backend` (branch `main`), rename it to `api`.
+
+### 8.2 `api` service settings
+
+| Setting | Value |
+|---|---|
+| Source → Root directory | empty (the repository root; the Dockerfile copies `packages/` and `apps/api`) |
+| Build | Dockerfile, chosen by the variable `RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile` |
+| Deploy → Custom start command | empty: the image runs `tini -- sh ./scripts/docker-start.sh` (migrate → `roles.sql` → `fc_app` password → server) |
+| Deploy → Healthcheck path | `/health` (200 only when the database answers; 503 while shutting down) |
+| Deploy → Replicas / region | 1, Singapore |
+| Deploy → Serverless (app sleeping) | **off**: the background jobs (reminders, missed visits, outbox, cleanup) run inside the API process |
+| Networking → Public domain | Generate domain, target port `3000` |
+
+The start script runs with `set -e`: a failed migration, `roles.sql` or password step stops the container, so the server never runs against a half-migrated database (the deployment then fails its health check and the previous one keeps serving).
+
+### 8.3 `api` variables
+
+Use Railway references so no database or bucket credential is copied by hand. Generate each secret in PowerShell; the commands copy it to the clipboard (paste it straight into Railway and into the password manager; it isn't shown on screen):
+
+```powershell
+# 48 URL-safe characters: JWT_ACCESS_SECRET, JWT_RESET_SECRET, HASH_SECRET, FILE_URL_SECRET, FC_APP_PASSWORD (one run each)
+$b = New-Object byte[] 36; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b).Replace('+','-').Replace('/','_') | Set-Clipboard
+# GOV_ID_ENCRYPTION_KEY: 32 random bytes, base64
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b) | Set-Clipboard
+# SAMPLE_PASSWORD: random, and always has upper + lower case, a digit and a symbol
+$b = New-Object byte[] 18; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); 'Aa1!' + [Convert]::ToBase64String($b) | Set-Clipboard
+```
+
+| Variable | Value | Secret |
+|---|---|---|
+| `RAILWAY_DOCKERFILE_PATH` | `apps/api/Dockerfile` | no |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `30` (Railway's default is 0 s between SIGTERM and SIGKILL; the API needs up to `SHUTDOWN_TIMEOUT_SECONDS`) | no |
+| `NODE_ENV` | `production` | no |
+| `APP_ENV` | `staging` | no |
+| `PORT` | `3000` | no |
+| `LOG_LEVEL` | `info` | no |
+| `SHUTDOWN_TIMEOUT_SECONDS` | `25` | no |
+| `TRUST_PROXY` | `0` | no |
+| `CLIENT_IP_HEADER` | `x-real-ip` | no |
+| `FC_APP_PASSWORD` | generated (48 URL-safe) | **yes** |
+| `DATABASE_URL` | `postgresql://fc_app:${{FC_APP_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.PGDATABASE}}` | **yes** (contains the password) |
+| `DIRECT_DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (owner, private network) | **yes** |
+| `REDIS_URL` | `${{Redis.REDIS_URL}}` (private network) | **yes** |
+| `CORS_ORIGINS` | `https://<admin project>.pages.dev,https://<family project>.pages.dev` (exact origins, no trailing slash) | no |
+| `PUBLIC_BASE_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` | no |
+| `JWT_ACCESS_SECRET` | generated (48 URL-safe) | **yes** |
+| `JWT_RESET_SECRET` | generated (48 URL-safe) | **yes** |
+| `HASH_SECRET` | generated (48 URL-safe) | **yes** |
+| `FILE_URL_SECRET` | generated (48 URL-safe) | **yes** |
+| `GOV_ID_ENCRYPTION_KEY` | generated (32 bytes base64) | **yes** |
+| `STORAGE_DRIVER` | `s3` | no |
+| `S3_ENDPOINT` | `${{Bucket.ENDPOINT}}` | no |
+| `S3_REGION` | `${{Bucket.REGION}}` (`auto`) | no |
+| `S3_BUCKET` | `${{Bucket.BUCKET}}` (not `RAILWAY_BUCKET_NAME`) | no |
+| `S3_ACCESS_KEY_ID` | `${{Bucket.ACCESS_KEY_ID}}` | **yes** |
+| `S3_SECRET_ACCESS_KEY` | `${{Bucket.SECRET_ACCESS_KEY}}` | **yes** |
+| `S3_FORCE_PATH_STYLE` | `false` (virtual-hosted URLs; set `true` only if the bucket's Credentials tab says path-style) | no |
+| `SMS_PROVIDER` | `console` (OTPs go to the Railway log only) | no |
+| `PUSH_PROVIDER` | `console` | no |
+| `SAMPLE_PASSWORD` | generated, **only while loading sample data** (§8.6), then delete | **yes** |
+| `SEED_CONTACT_ADMIN_DESK`, `SEED_CONTACT_HELPLINE` | optional sample numbers shown in the apps; `SEED_CONTACT_EMERGENCY` defaults to `108` | no |
+
+Not set on Railway: `MSG91_*`, `FCM_SERVICE_ACCOUNT_JSON`, `PROD_SUPER_ADMIN_*`, `SEED_SUPER_ADMIN_*`, `RUN_MIGRATIONS` (default `true`), `STORAGE_LOCAL_DIR`, and the token lifetimes (defaults). After saving, open Variables → each reference and check that `DIRECT_DATABASE_URL` and `REDIS_URL` resolve to a `*.railway.internal` host.
+
+**Why `CLIENT_IP_HEADER=x-real-ip` and `TRUST_PROXY=0`:** Railway's edge replaces `X-Real-IP` (and `X-Forwarded-For`) on every request, but the number of proxy hops isn't fixed and the proxy addresses aren't published, so no `TRUST_PROXY` hop count is both right and unspoofable. The API reads only `X-Real-IP` and ignores `X-Forwarded-For`. Check it once after deploy (§8.7).
+
+### 8.4 First deploy
+
+Deploy `api`. The log shows, in order: `prisma migrate deploy` (creates `pg_trgm`, `btree_gist` and every table), `roles.sql`, `Password of the fc_app role set from FC_APP_PASSWORD`, then `Family Connect API listening on port 3000` with `appEnv: "staging"` and `clientIp: "header x-real-ip"`. Then:
+
+```powershell
+curl.exe -fsS https://<api domain>.up.railway.app/health     # {"status":"ok","db":"up","redis":"up"}
+```
+
+### 8.5 Web apps against the test API
+
+In both Cloudflare Pages projects (§1.2): `VITE_API_BASE_URL=https://<api domain>.up.railway.app/api/v1`, `VITE_FILES_ORIGINS=https://<BUCKET>.<ENDPOINT host>` (for example `https://fc-bucket-a1b2.t3.storageapi.dev`; values from the bucket's Credentials tab), `VITE_USE_MOCKS=false`, then redeploy. Read §8.8 first: with `*.pages.dev` + `*.up.railway.app` a page reload signs the user out.
+
+### 8.6 Load the sample data (once)
+
+`dist/seed-staging.js` creates sign-in accounts for every role (super admin, admin, two caretakers, nurse, doctor, two family members; mobiles `+919000200001`–`+919000200022`), three sample patients with care teams, family links, care plans and a week of visits from today. Every row is `is_demo`. It refuses when `NODE_ENV=production` without `APP_ENV=staging`, when `SAMPLE_PASSWORD` is weak or a demo password, when the database already has patients, or when a sample mobile is taken. It writes everything in one transaction and never prints the password.
+
+It runs **inside the `api` container** over the private network, so the database never needs public access:
+
+1. Add `SAMPLE_PASSWORD` to `api` (generated as in §8.3, saved in the password manager) and let it redeploy.
+2. On your PC, once: install the Railway CLI, `railway login`, add an SSH key to your Railway account (`railway ssh` asks for it), then `railway link` to this project.
+3. Run:
+   ```powershell
+   railway ssh --service api -- node dist/seed-staging.js
+   ```
+   The working directory is `/app/apps/api`. It prints the accounts it created (role, mobile, name).
+4. Delete `SAMPLE_PASSWORD` from `api` (it redeploys). Running the script again is refused because patients now exist.
+
+To start over: delete and recreate the `Postgres` service (or drop and recreate its database), redeploy `api`, repeat.
+
+### 8.7 Check after deploy
+
+- [ ] `/health` 200 with `"db":"up","redis":"up"`; the start log shows `appEnv: "staging"`
+- [ ] Sign in to admin-web as the sample super admin; a caretaker and a family member can sign in on the web or mobile apps
+- [ ] Client IP: sign in once from a browser, and once with `curl.exe` adding `-H "X-Real-IP: 203.0.113.7" -H "X-Forwarded-For: 203.0.113.7"`. In the `Postgres` service → Data → query `SELECT action, ip_address, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 5;` Both rows must show your real public IP, never `203.0.113.7`. If they show a Railway address instead, rate limits would treat everyone as one client: stop and review §8.3.
+- [ ] `fc_app` is in use and can't change audit logs: the start log has no "not fc_app" warning, and in Postgres → Data `SET ROLE fc_app; UPDATE audit_logs SET action = action WHERE false;` fails with "permission denied" (then `RESET ROLE;`)
+- [ ] Upload a photo in a care update: thumbnail shows; the object URL without a signature returns 403 (bucket private)
+- [ ] OTP / forgot password: the code appears only in the `api` log (`[DEV SMS]`), never in the response
+- [ ] Redeploy: the old deployment logs a graceful shutdown (no SIGKILL)
+
+### 8.8 The refresh cookie across `*.pages.dev` and `*.up.railway.app`
+
+The web apps keep the access token in memory only; after a reload they call `POST /api/v1/auth/refresh` and rely on the httpOnly refresh cookie (`SameSite=Strict`, `Secure`, path `/api/v1/auth`). `pages.dev` and `up.railway.app` are both on the Public Suffix List, so `admin.pages.dev` and `api.up.railway.app` are **different sites**: the cookie is a cross-site (third-party) cookie. A `SameSite=Strict` cookie is never sent on cross-site requests (and Chrome doesn't even store it from a cross-site response), and Safari blocks third-party cookies by default even with `SameSite=None`. **Result: sign-in works, but every reload or new tab signs the user out, in Safari and in Chrome.** The mobile apps are not affected (they keep the refresh token in secure storage).
+
+Options:
+
+1. **Custom domain for both (recommended).** One registrable domain, e.g. `admin-test.example.in`, `family-test.example.in` (Cloudflare Pages custom domains) and `api-test.example.in` (Railway custom domain, CNAME). Same site, so the `Strict` cookie is first-party in every browser; no code change; client IP and rate limits keep working; production uses the same pattern. Costs a domain and DNS records.
+2. **Cloudflare Pages proxy for `/api` and `/socket.io`.** A Pages Function in each web app forwards those paths to Railway, so the browser only talks to `*.pages.dev` (first-party cookie). Needs new code and a deploy per app, adds a hop, counts against Pages Functions limits, and every request then reaches Railway from Cloudflare's addresses: `X-Real-IP` becomes Cloudflare's IP, so rate limits lump users together unless the proxy forwards `CF-Connecting-IP` with a shared secret the API checks.
+3. Loosening the cookie (`SameSite=None`) is not an option: Safari still blocks it, and it weakens CSRF protection.

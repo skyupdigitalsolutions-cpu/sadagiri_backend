@@ -17,6 +17,7 @@ npm test                        # no database needed; fails if any contract endp
 npm run build                   # esbuild bundle → dist/server.js (inlines the TypeScript @fc/* packages)
 npm run start:prod              # node --enable-source-maps dist/server.js (run from apps/api)
 npm run db:seed:prod            # production seed: first super admin from PROD_SUPER_ADMIN_* + default settings
+npm run db:seed:staging         # test deployment only (APP_ENV=staging): sample accounts, patients, visits; password from SAMPLE_PASSWORD
 docker build -f apps/api/Dockerfile -t family-connect-api ../..   # image: migrate deploy + roles.sql, then the server
 ```
 

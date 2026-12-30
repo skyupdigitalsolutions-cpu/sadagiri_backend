@@ -1,5 +1,6 @@
 // Production build: bundles src/server.ts (and the TypeScript-source workspace packages @fc/*) into
-// dist/server.js for plain `node`, and the production seed into dist/seed-prod.js. npm dependencies stay
+// dist/server.js for plain `node`, plus the production seed (dist/seed-prod.js), the test-deployment sample data
+// (dist/seed-staging.js) and the fc_app password tool (dist/set-app-role-password.js). npm dependencies stay
 // external and load from node_modules.
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
@@ -8,7 +9,12 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const external = Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies }).filter((d) => !d.startsWith('@fc/'));
 
 await build({
-  entryPoints: { server: 'src/server.ts', 'seed-prod': 'prisma/seed/seed-prod.ts' },
+  entryPoints: {
+    server: 'src/server.ts',
+    'seed-prod': 'prisma/seed/seed-prod.ts',
+    'seed-staging': 'prisma/seed/seed-staging.ts',
+    'set-app-role-password': 'src/tools/set-app-role-password.ts',
+  },
   outdir: 'dist',
   bundle: true,
   platform: 'node',

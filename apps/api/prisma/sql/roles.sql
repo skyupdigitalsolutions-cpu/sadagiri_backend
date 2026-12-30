@@ -1,5 +1,6 @@
 -- prisma/sql/roles.sql: run by the platform team once per environment, then again after every
--- "prisma migrate deploy" (idempotent). Passwords come from Secrets Manager.
+-- "prisma migrate deploy" (idempotent). Passwords never live here: the container sets fc_app's from FC_APP_PASSWORD
+-- (src/tools/set-app-role-password.ts); otherwise set them by hand (docs/deploy.md §2).
 DO $$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'fc_app') THEN CREATE ROLE fc_app LOGIN; END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'fc_readonly') THEN CREATE ROLE fc_readonly LOGIN; END IF;

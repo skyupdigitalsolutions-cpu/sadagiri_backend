@@ -19,6 +19,7 @@
     "build": "node scripts/build.mjs",
     "start:prod": "node --enable-source-maps dist/server.js",
     "db:seed:prod": "tsx prisma/seed/seed-prod.ts",
+    "db:seed:staging": "tsx prisma/seed/seed-staging.ts",
     "start:container": "sh ./scripts/docker-start.sh"
   },
   "dependencies": {
