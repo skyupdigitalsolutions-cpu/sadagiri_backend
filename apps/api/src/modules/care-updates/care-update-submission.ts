@@ -1,5 +1,5 @@
 import type { Severity, StaffCareUpdate } from '@fc/contracts';
-import { getDb, type Tx } from '../../config/database';
+import { getDb, type Db, type Tx } from '../../config/database';
 import { writeAudit } from '../../common/audit';
 import type { AuthContext, RequestMeta } from '../../common/context';
 import { AppError, isUniqueViolation, notFound } from '../../common/errors';
@@ -18,7 +18,7 @@ import { checkContent, type CareUpdateContent, type CareUpdateResubmitInput, typ
 import { toStaffCareUpdate } from './care-updates.serializer';
 
 /** Phone clocks drift: a check-out up to this far ahead of the server is accepted. */
-const CLOCK_SKEW_MS = 5 * 60_000;
+export const CLOCK_SKEW_MS = 5 * 60_000;
 const PHOTO_CONTEXTS = ['care_update_photo'] as const;
 /** checkCareUpdate's limit, applied to kept + new photos on a resubmission. */
 const MAX_PHOTOS = 5;
@@ -62,7 +62,7 @@ const taskNotInVisit = (taskId: string) =>
  * `alsoAllowed`: on a resubmission, plan tasks already in the update's snapshot stay valid even if the plan
  * changed after the first submission.
  */
-async function assertVisitTasks(
+export async function assertVisitTasks(
   tx: Tx,
   visit: { id: string; patientId: string; date: Date; startTime: Date } | null,
   tasks: CareUpdateContent['tasks'],
@@ -82,7 +82,7 @@ async function assertVisitTasks(
  * Photos: uploads with context care_update_photo, uploaded by the caller, not attached to anything yet
  * (uploadClaims), then marked attached.
  */
-async function claimPhotos(tx: Tx, auth: AuthContext, fresh: readonly string[]): Promise<void> {
+export async function claimPhotos(tx: Tx, auth: AuthContext, fresh: readonly string[]): Promise<void> {
   for (const id of fresh) await uploadClaims.require(tx, id, { ownerId: auth.userId, contexts: PHOTO_CONTEXTS, field: 'photoIds', errorKey: 'update.photoMissing' });
   if (fresh.length) await uploadClaims.attach(tx, fresh, auth.userId);
 }
@@ -90,10 +90,29 @@ async function claimPhotos(tx: Tx, auth: AuthContext, fresh: readonly string[]):
 const sameConcern = (a: { severity: Severity; description: string } | undefined, b: { severity: Severity; description: string } | null) =>
   !!a && !!b && a.severity === b.severity && a.description.trim() === b.description.trim();
 
-async function loadStaffView(id: string): Promise<StaffCareUpdate> {
+export async function loadStaffView(id: string): Promise<StaffCareUpdate> {
   const row = await repo.find(getDb(), { id });
   if (!row) throw notFound();
   return toStaffCareUpdate(row);
+}
+
+/**
+ * A task already sent on its own (ADR 0017) and pending or approved counts as done in the visit report, even if the
+ * phone sends done=false (an older draft, another phone). A sent task the phone left out is added as done.
+ */
+async function withSentTasksDone<T extends Pick<CareUpdateContent, 'tasks'>>(db: Db, visitId: string, input: T): Promise<T> {
+  const sent = (await repo.taskUpdatesOfVisit(db, visitId)).filter((u) => u.status !== 'rejected' && u.planTaskId).map((u) => u.planTaskId as string);
+  if (!sent.length) return input;
+  const set = new Set(sent);
+  const tasks = input.tasks.map((t) => (set.has(t.taskId.toLowerCase()) ? { ...t, done: true } : t));
+  const listed = new Set(input.tasks.map((t) => t.taskId.toLowerCase()));
+  const missing = sent.filter((id) => !listed.has(id));
+  if (missing.length) {
+    const visit = await db.visit.findUnique({ where: { id: visitId }, select: { patientId: true } });
+    const plan = visit ? await repo.planTasks(db, visit.patientId, missing) : [];
+    for (const p of plan) tasks.push({ taskId: p.id, title: p.title, category: p.category, done: true });
+  }
+  return { ...input, tasks };
 }
 
 export const careUpdateSubmission = {
@@ -102,11 +121,12 @@ export const careUpdateSubmission = {
    * update per visit: a pending or approved one → VISIT_CLOSED (care-mobile mock). Submitting on an in-progress
    * visit also checks it out at `checkOutAt`, as care-mobile never calls check-out on its own (ADR 0010).
    */
-  async submit(auth: AuthContext, input: CareUpdateSubmitInput, meta: RequestMeta): Promise<StaffCareUpdate> {
-    if (!isUuid(input.visitId)) throw notFound();
+  async submit(auth: AuthContext, raw: CareUpdateSubmitInput, meta: RequestMeta): Promise<StaffCareUpdate> {
+    if (!isUuid(raw.visitId)) throw notFound();
     const db = getDb();
-    const v = await repo.ownVisit(db, input.visitId.toLowerCase(), auth.userId);
+    const v = await repo.ownVisit(db, raw.visitId.toLowerCase(), auth.userId);
     if (!v) throw notFound();
+    const input = await withSentTasksDone(db, v.id, raw);
     checkContent(input, auth.role === 'nurse');
     preflight(v, input.checkOutAt);
 
@@ -142,7 +162,7 @@ export const careUpdateSubmission = {
         });
 
         if (completes) await completeVisit(tx, auth, current, input.checkOutAt, meta);
-        const facts: CareUpdateFacts = { id: created.id, patientId: current.patientId, patientName: current.patient.name, caretakerId: auth.userId, caretakerName: current.caretaker.name };
+        const facts: CareUpdateFacts = { id: created.id, kind: 'visit', patientId: current.patientId, patientName: current.patient.name, caretakerId: auth.userId, caretakerName: current.caretaker.name };
         let alert: { id: string; reference: string } | null = null;
         if (input.concern) alert = await raiseConcernAlert(tx, concernFacts(facts, current.id, input.concern), await doctorOf(tx, current.patientId));
         await careUpdateSubmitted(tx, facts, await repo.activeAdmins(tx), { resubmitted: false, concern: input.concern?.severity ?? null });
@@ -174,16 +194,18 @@ export const careUpdateSubmission = {
    * Content is replaced (tasks, vitals, notes, concern; photos are kept and new ones added), the review cleared
    * (kept in approval_records), version + 1, back to pending.
    */
-  async resubmit(auth: AuthContext, id: string, input: CareUpdateResubmitInput, meta: RequestMeta): Promise<StaffCareUpdate> {
+  async resubmit(auth: AuthContext, id: string, raw: CareUpdateResubmitInput, meta: RequestMeta): Promise<StaffCareUpdate> {
     const db = getDb();
-    const own = await db.careUpdate.findFirst({ where: { id, caretakerId: auth.userId }, select: { id: true } });
+    const own = await db.careUpdate.findFirst({ where: { id, caretakerId: auth.userId }, select: { id: true, kind: true, visitId: true } });
     if (!own) throw notFound();
+    if (own.kind !== 'visit') throw new AppError('CONFLICT', 'This is a task update; fix it with PUT /care-updates/:id/task', { details: { kind: own.kind } });
+    const input = own.visitId ? await withSentTasksDone(db, own.visitId, raw) : raw;
     checkContent(input, auth.role === 'nurse');
 
     try {
       await db.$transaction(async (tx) => {
         const row = await repo.lock(tx, id);
-        if (!row || row.caretakerId !== auth.userId) throw notFound();
+        if (!row || row.caretakerId !== auth.userId || row.kind !== 'visit') throw notFound();
         assertResubmittable(row, input);
 
         // Photos from the earlier submission stay attached (care-mobile: "Photos from the first submission stay
@@ -216,7 +238,7 @@ export const careUpdateSubmission = {
         if (input.concern) await tx.careUpdateConcern.create({ data: { careUpdateId: id, severity: input.concern.severity, description: input.concern.description } });
         if (added.length) await tx.careUpdatePhoto.createMany({ data: added.map((uploadId, i) => ({ careUpdateId: id, uploadId, sortOrder: keep.size + i })) });
 
-        const facts: CareUpdateFacts = { id, patientId: row.patientId, patientName: row.patient.name, caretakerId: auth.userId, caretakerName: row.caretaker.name };
+        const facts: CareUpdateFacts = { id, kind: 'visit', patientId: row.patientId, patientName: row.patient.name, caretakerId: auth.userId, caretakerName: row.caretaker.name };
         // A concern that is new or changed raises an alert; the same concern sent again does not raise a second one.
         let alert: { id: string; reference: string } | null = null;
         if (input.concern && !sameConcern(row.concerns[0], input.concern)) alert = await raiseConcernAlert(tx, concernFacts(facts, row.visitId, input.concern), await doctorOf(tx, row.patientId));

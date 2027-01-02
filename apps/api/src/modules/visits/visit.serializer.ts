@@ -83,7 +83,8 @@ export const staffVisitSelect = {
   checkInAt: true,
   checkOutAt: true,
   patient: { select: { id: true, name: true, addressArea: true, addressCity: true } },
-  careUpdates: { orderBy: { submittedAt: 'desc' }, take: 1, select: { id: true, status: true } },
+  // The visit report only: a task sent on its own (ADR 0017) does not make a visit look reported.
+  careUpdates: { where: { kind: 'visit' }, orderBy: { submittedAt: 'desc' }, take: 1, select: { id: true, status: true } },
 } as const;
 
 export interface StaffVisitRow {

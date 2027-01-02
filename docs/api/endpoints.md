@@ -2,7 +2,7 @@
 
 Generated from `packages/contracts/src/endpoints.ts` by `node scripts/check-api-contract.mjs --docs`. Do not edit by hand.
 
-Base path `/api/v1`. 123 endpoints. Conventions (envelope, errors, headers, pagination, uploads): [README.md](README.md). Real-time events: [realtime.md](realtime.md).
+Base path `/api/v1`. 126 endpoints. Conventions (envelope, errors, headers, pagination, uploads): [README.md](README.md). Real-time events: [realtime.md](realtime.md).
 
 Access: `public` no sign-in · `any` any signed-in user · `admin` admin and super admin · `super_admin` · `staff` caretaker, nurse, doctor · `doctor` · `family`. ✱ = accepts `Idempotency-Key`.
 
@@ -125,15 +125,18 @@ Access: `public` no sign-in · `any` any signed-in user · `admin` admin and sup
 
 | Endpoint | Access | Request | Response (`data`) | Called by | Notes |
 |---|---|---|---|---|---|
-| `GET /care-updates`<br>Care updates | admin, family | query: patientId, status (pending_approval\|approved\|rejected\|all), sort, startDate, endDate, category (comma-separated TASK_CATEGORIES), page, limit (default 20, max 100) | `Paged&lt;CareUpdate&gt;` | admin-web, family-web, family-mobile | Family: status is forced to approved whatever is sent. |
-| `POST /care-updates` ✱<br>Submit a visit report for approval | staff | body: `CareUpdateSubmitRequest` | `StaffCareUpdate` | care-mobile | One live update per visit. Emits care-update:submitted to admins. |
+| `GET /care-updates`<br>Care updates | admin, family | query: patientId, status (pending_approval\|approved\|rejected\|all), kind (visit\|task), sort, startDate, endDate, category (comma-separated TASK_CATEGORIES), page, limit (default 20, max 100) | `Paged&lt;CareUpdate&gt;` | admin-web, family-web, family-mobile | Family: status is forced to approved whatever is sent. |
+| `POST /care-updates` ✱<br>Submit a visit report for approval | staff | body: `CareUpdateSubmitRequest` | `StaffCareUpdate` | care-mobile | One live visit report per visit (task updates do not count). Tasks already sent and pending or approved count as done. Ends an in-progress visit. Emits care-update:submitted to admins. |
+| `POST /care-updates/task` ✱<br>Send one care plan task for approval while the visit runs | staff | body: `CareUpdateTaskSubmitRequest` | `StaffCareUpdate` | care-mobile | Own in-progress or completed visit (404 / CONFLICT / VISIT_CLOSED otherwise). Does not end the visit. One update per task per visit: CONFLICT with details { careUpdateId, status }. 0–3 photos. ADR 0017. |
+| `PUT /care-updates/:id/task` ✱<br>Fix and send again a rejected task update | staff | body: `CareUpdateTaskResubmitRequest` | `StaffCareUpdate` | care-mobile | Only when rejected (also after a withdraw, which it clears). Earlier photos stay, 3 in total. VERSION_CONFLICT as for PUT /care-updates/:id. |
+| `POST /care-updates/:id/withdraw`<br>Withdraw a rejected task update ("I did not do this task") | staff | — | `StaffCareUpdate` | care-mobile | Own rejected task update only (ALREADY_PROCESSED otherwise). Leaves "needs changes". |
 | `GET /care-updates/:id`<br>One care update | admin, staff, family | — | admin: `CareUpdateDetail`<br>family: `CareUpdate`<br>staff: `StaffCareUpdate` | admin-web, family-web, care-mobile, family-mobile | Family: 404 unless approved and for the linked patient. Staff: own updates only. |
-| `PUT /care-updates/:id` ✱<br>Fix and resubmit a rejected update | staff | body: `CareUpdateResubmitRequest` | `StaffCareUpdate` | care-mobile | Only when rejected. VERSION_CONFLICT if clientUpdatedAt is stale. |
+| `PUT /care-updates/:id` ✱<br>Fix and resubmit a rejected update | staff | body: `CareUpdateResubmitRequest` | `StaffCareUpdate` | care-mobile | Only when rejected, visit reports only (a task update → CONFLICT; use PUT /care-updates/:id/task). VERSION_CONFLICT if clientUpdatedAt is stale. |
 | `POST /care-updates/:id/approve` ✱<br>Approve: publish to family | admin | — | `CareUpdate` | admin-web | ALREADY_PROCESSED unless pending. Emits care-update:approved to the patient room. |
 | `POST /care-updates/:id/reject` ✱<br>Reject with a reason | admin | body: `RejectRequest` | `CareUpdate` | admin-web | Emits care-update:rejected to the caretaker. |
 | `GET /care-updates/:id/history`<br>Submissions and decisions for this update | admin | — | `CareUpdateHistoryEntry[]` | admin-web |  |
 | `GET /care-updates/counts`<br>Counts per status | admin | — | `Record&lt;'all' \| 'pending_approval' \| 'approved' \| 'rejected', number&gt;` | admin-web |  |
-| `GET /care-updates/mine`<br>My submitted updates | staff | query: status, page, limit (default 20, max 100) | `Paged&lt;StaffCareUpdate&gt;` | care-mobile |  |
+| `GET /care-updates/mine`<br>My submitted updates | staff | query: status, kind (visit\|task), page, limit (default 20, max 100) | `Paged&lt;StaffCareUpdate&gt;` | care-mobile |  |
 | `GET /care-updates/mine/counts`<br>My counts per status | staff | — | `Record&lt;'all' \| 'pending_approval' \| 'approved' \| 'rejected', number&gt;` | care-mobile |  |
 
 ## Doctors: prescriptions, visit records, medical records

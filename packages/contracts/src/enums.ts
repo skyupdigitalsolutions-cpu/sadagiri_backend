@@ -19,6 +19,9 @@ export type VisitStatus = (typeof VISIT_STATUSES)[number];
 /** `draft` exists only on the caretaker's phone; the API never stores or returns drafts. */
 export const CARE_UPDATE_STATUSES = ['draft', 'pending_approval', 'approved', 'rejected'] as const;
 export type CareUpdateStatus = (typeof CARE_UPDATE_STATUSES)[number];
+/** visit: the final visit report (vitals, food, notes; ends the visit). task: one care plan task sent on its own (ADR 0017). */
+export const CARE_UPDATE_KINDS = ['visit', 'task'] as const;
+export type CareUpdateKind = (typeof CARE_UPDATE_KINDS)[number];
 
 export const TASK_CATEGORIES = ['personal_care', 'food_nutrition', 'mobility', 'medication', 'vitals'] as const;
 export type TaskCategory = (typeof TASK_CATEGORIES)[number];

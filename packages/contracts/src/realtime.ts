@@ -8,7 +8,7 @@
  *   conversation:<id>        conversation participants
  * Every server event carries `eventId` (UUID from the outbox) so clients can drop duplicates.
  */
-import type { AlertStatus, Id, IsoDate, Message, Notification, Severity, VisitStatus } from './index';
+import type { AlertStatus, CareUpdateKind, Id, IsoDate, Message, Notification, Severity, VisitStatus } from './index';
 
 export interface EventMeta {
   eventId: Id;
@@ -17,9 +17,9 @@ export interface EventMeta {
 
 /** Server → client events and their payloads. */
 export interface ServerEvents {
-  'care-update:submitted': EventMeta & { careUpdateId: Id; patientId: Id; patientName: string; caretakerName: string };
-  'care-update:approved': EventMeta & { careUpdateId: Id; patientId: Id; patientName: string };
-  'care-update:rejected': EventMeta & { careUpdateId: Id; patientId: Id; patientName: string; reason?: string };
+  'care-update:submitted': EventMeta & { careUpdateId: Id; kind: CareUpdateKind; patientId: Id; patientName: string; caretakerName: string };
+  'care-update:approved': EventMeta & { careUpdateId: Id; kind: CareUpdateKind; patientId: Id; patientName: string };
+  'care-update:rejected': EventMeta & { careUpdateId: Id; kind: CareUpdateKind; patientId: Id; patientName: string; reason?: string };
   'visit:scheduled': EventMeta & { visitId: Id; patientId: Id };
   'visit:cancelled': EventMeta & { visitId: Id; patientId: Id };
   'visit:status-changed': EventMeta & { visitId: Id; patientId: Id; status: VisitStatus };

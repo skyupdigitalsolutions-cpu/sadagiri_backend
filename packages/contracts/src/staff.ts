@@ -4,7 +4,7 @@
  * visits only. Anything outside that scope returns 404 (never 403), so the app cannot probe for records.
  */
 import type { CareTask, CareUpdate, Id, IsoDate, Prescription, Ref, VitalsRecord } from './entities';
-import type { AlertStatus, GovIdType, Gender, Severity, StaffRole, TaskCategory, UserRole, VisitStatus } from './enums';
+import type { AlertStatus, CareUpdateKind, CareUpdateStatus, GovIdType, Gender, Severity, StaffRole, TaskCategory, UserRole, VisitStatus } from './enums';
 
 /* ---------- Registration (self sign-up, admin approval) ---------- */
 export interface StaffRegisterRequest {
@@ -101,6 +101,21 @@ export interface StaffVisitDetail {
   tasks: CareTask[];
   carePlan: Ref | null;
   assignedDoctor: (Ref & { mobile: string; specialization?: string }) | null;
+  /** Tasks of this visit already sent on their own (ADR 0017), so the ticks survive a restart or another phone. */
+  taskUpdates: StaffTaskUpdate[];
+}
+/** One task sent on its own: its care update and where it stands. */
+export interface StaffTaskUpdate {
+  taskId: Id;
+  careUpdateId: Id;
+  status: CareUpdateStatus;
+  version: number;
+  /** Admin's reason when it needs changes. */
+  reason: string | null;
+  submittedAt: IsoDate;
+  photos: number;
+  /** The caretaker said "I did not do this task" after a rejection. */
+  withdrawn: boolean;
 }
 export interface GeoPoint {
   lat: number;
@@ -122,7 +137,8 @@ export interface StaffHome {
   stats: { completed: number; pending: number; upcoming: number };
   currentVisit: StaffVisit | null;
   todayVisits: StaffVisit[];
-  needsChanges: Array<{ _id: Id; patient: Ref; visitDate: IsoDate; reason: string | null }>;
+  /** Own rejected updates (withdrawn tasks left out). task: the task's title for kind task. */
+  needsChanges: Array<{ _id: Id; kind: CareUpdateKind; task?: string; patient: Ref; visitDate: IsoDate; reason: string | null }>;
   unread: { messages: number; notifications: number };
 }
 export interface DoctorHome {
@@ -162,6 +178,30 @@ export interface StaffCareUpdate extends CareUpdate {
   mobility?: CareUpdateSubmitRequest['mobility'];
   /** Task ids from the plan, so a rejected update can be reopened for correction. */
   taskIds?: Id[];
+  /** Task updates: set when the caretaker withdrew it ("I did not do this task"). */
+  withdrawnAt?: IsoDate | null;
+}
+
+/**
+ * One care plan task sent on its own while the visit runs (ADR 0017). Does not end the visit. Title and category
+ * come from the plan. Photos are optional (0–3); note up to 500 characters.
+ */
+export interface CareUpdateTaskSubmitRequest {
+  visitId: Id;
+  taskId: Id;
+  photoIds: Id[];
+  note?: string;
+  /** When the task was done (ticked). */
+  completedAt: IsoDate;
+  clientUpdatedAt: IsoDate;
+}
+/** Fix and send again a rejected (or withdrawn) task update. Earlier photos stay; at most 3 in total. */
+export interface CareUpdateTaskResubmitRequest {
+  photoIds: Id[];
+  note?: string;
+  completedAt: IsoDate;
+  clientUpdatedAt: IsoDate;
+  baseVersion: number;
 }
 
 /* ---------- Emergency ---------- */

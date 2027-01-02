@@ -132,6 +132,11 @@ enum CareUpdateStatus { // CARE_UPDATE_STATUSES without `draft` (drafts live on 
   rejected
 }
 
+enum CareUpdateKind { // CARE_UPDATE_KINDS
+  visit // the final visit report (vitals, food, notes; ends the visit)
+  task  // one care plan task sent on its own while the visit runs (ADR 0017)
+}
+
 enum RejectionCategory { // REJECTION_CATEGORIES
   incomplete_tasks
   incorrect_information
@@ -689,6 +694,10 @@ model CareUpdate {
   patientId         String             @map("patient_id") @db.Uuid
   caretakerId       String             @map("caretaker_id") @db.Uuid
   visitId           String?            @map("visit_id") @db.Uuid
+  kind              CareUpdateKind     @default(visit)
+  planTaskId        String?            @map("plan_task_id") @db.Uuid // kind task: the care plan task (plain id, the plan task may be deleted)
+  completedAt       DateTime?          @map("completed_at") @db.Timestamptz(3) // kind task: when it was done (phone clock)
+  withdrawnAt       DateTime?          @map("withdrawn_at") @db.Timestamptz(3) // kind task: "I did not do this task" after a rejection
   visitDate         DateTime           @map("visit_date") @db.Date
   checkInAt         DateTime?          @map("check_in_at") @db.Timestamptz(3)
   checkOutAt        DateTime?          @map("check_out_at") @db.Timestamptz(3)

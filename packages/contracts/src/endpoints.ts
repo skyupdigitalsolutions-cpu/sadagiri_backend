@@ -157,21 +157,24 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
   /* ───────────── Care updates and approvals ───────────── */
   {
     method: 'GET', path: '/care-updates', access: ['admin', 'family'], summary: 'Care updates',
-    query: `patientId, status (pending_approval|approved|rejected|all), sort, startDate, endDate, category (comma-separated TASK_CATEGORIES), ${PAGE}`, response: 'Paged<CareUpdate>',
+    query: `patientId, status (pending_approval|approved|rejected|all), kind (visit|task), sort, startDate, endDate, category (comma-separated TASK_CATEGORIES), ${PAGE}`, response: 'Paged<CareUpdate>',
     notes: 'Family: status is forced to approved whatever is sent.',
   },
-  { method: 'POST', path: '/care-updates', access: ['staff'], summary: 'Submit a visit report for approval', body: 'CareUpdateSubmitRequest', response: 'StaffCareUpdate', idempotent: true, notes: 'One live update per visit. Emits care-update:submitted to admins.' },
+  { method: 'POST', path: '/care-updates', access: ['staff'], summary: 'Submit a visit report for approval', body: 'CareUpdateSubmitRequest', response: 'StaffCareUpdate', idempotent: true, notes: 'One live visit report per visit (task updates do not count). Tasks already sent and pending or approved count as done. Ends an in-progress visit. Emits care-update:submitted to admins.' },
+  { method: 'POST', path: '/care-updates/task', access: ['staff'], summary: 'Send one care plan task for approval while the visit runs', body: 'CareUpdateTaskSubmitRequest', response: 'StaffCareUpdate', idempotent: true, notes: 'Own in-progress or completed visit (404 / CONFLICT / VISIT_CLOSED otherwise). Does not end the visit. One update per task per visit: CONFLICT with details { careUpdateId, status }. 0–3 photos. ADR 0017.' },
+  { method: 'PUT', path: '/care-updates/:id/task', access: ['staff'], summary: 'Fix and send again a rejected task update', body: 'CareUpdateTaskResubmitRequest', response: 'StaffCareUpdate', idempotent: true, notes: 'Only when rejected (also after a withdraw, which it clears). Earlier photos stay, 3 in total. VERSION_CONFLICT as for PUT /care-updates/:id.' },
+  { method: 'POST', path: '/care-updates/:id/withdraw', access: ['staff'], summary: 'Withdraw a rejected task update ("I did not do this task")', response: 'StaffCareUpdate', notes: 'Own rejected task update only (ALREADY_PROCESSED otherwise). Leaves "needs changes".' },
   {
     method: 'GET', path: '/care-updates/:id', access: ['admin', 'staff', 'family'], summary: 'One care update',
     response: { admin: 'CareUpdateDetail', family: 'CareUpdate', staff: 'StaffCareUpdate' },
     notes: 'Family: 404 unless approved and for the linked patient. Staff: own updates only.',
   },
-  { method: 'PUT', path: '/care-updates/:id', access: ['staff'], summary: 'Fix and resubmit a rejected update', body: 'CareUpdateResubmitRequest', response: 'StaffCareUpdate', idempotent: true, notes: 'Only when rejected. VERSION_CONFLICT if clientUpdatedAt is stale.' },
+  { method: 'PUT', path: '/care-updates/:id', access: ['staff'], summary: 'Fix and resubmit a rejected update', body: 'CareUpdateResubmitRequest', response: 'StaffCareUpdate', idempotent: true, notes: 'Only when rejected, visit reports only (a task update → CONFLICT; use PUT /care-updates/:id/task). VERSION_CONFLICT if clientUpdatedAt is stale.' },
   { method: 'POST', path: '/care-updates/:id/approve', access: ['admin'], summary: 'Approve: publish to family', response: 'CareUpdate', idempotent: true, notes: 'ALREADY_PROCESSED unless pending. Emits care-update:approved to the patient room.' },
   { method: 'POST', path: '/care-updates/:id/reject', access: ['admin'], summary: 'Reject with a reason', body: 'RejectRequest', response: 'CareUpdate', idempotent: true, notes: 'Emits care-update:rejected to the caretaker.' },
   { method: 'GET', path: '/care-updates/:id/history', access: ['admin'], summary: 'Submissions and decisions for this update', response: 'CareUpdateHistoryEntry[]' },
   { method: 'GET', path: '/care-updates/counts', access: ['admin'], summary: 'Counts per status', response: 'Record<\'all\' | \'pending_approval\' | \'approved\' | \'rejected\', number>' },
-  { method: 'GET', path: '/care-updates/mine', access: ['staff'], summary: 'My submitted updates', query: `status, ${PAGE}`, response: 'Paged<StaffCareUpdate>' },
+  { method: 'GET', path: '/care-updates/mine', access: ['staff'], summary: 'My submitted updates', query: `status, kind (visit|task), ${PAGE}`, response: 'Paged<StaffCareUpdate>' },
   { method: 'GET', path: '/care-updates/mine/counts', access: ['staff'], summary: 'My counts per status', response: 'Record<\'all\' | \'pending_approval\' | \'approved\' | \'rejected\', number>' },
 
   /* ───────────── Doctors: prescriptions, visit records, medical records ───────────── */

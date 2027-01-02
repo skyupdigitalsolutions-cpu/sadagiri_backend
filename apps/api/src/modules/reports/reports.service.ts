@@ -99,7 +99,8 @@ const builders: Record<ReportType, Builder> = {
     const ids = patients.map((p) => p.id);
     const [visits, updates] = await Promise.all([
       db.visit.findMany({ where: { patientId: { in: ids }, date: { gte: r.start, lte: r.end }, status: { not: 'cancelled' } }, select: { patientId: true, date: true, status: true } }),
-      db.careUpdate.findMany({ where: { patientId: { in: ids }, status: 'approved', visitDate: { gte: r.start, lte: r.end } }, select: { patientId: true, tasks: { select: { done: true } } } }),
+      // Visit reports only: a task sent on its own is also in its visit report, as done (ADR 0017), so it is not counted twice.
+      db.careUpdate.findMany({ where: { patientId: { in: ids }, status: 'approved', kind: 'visit', visitDate: { gte: r.start, lte: r.end } }, select: { patientId: true, tasks: { select: { done: true } } } }),
     ]);
     const rows = patients.map((p) => {
       const vs = visits.filter((v) => v.patientId === p.id);
@@ -147,7 +148,8 @@ const builders: Record<ReportType, Builder> = {
         select: { caretakerId: true, patientId: true, date: true, startTime: true, status: true, checkInAt: true, caretaker: { select: { name: true, role: true } } },
       }),
       db.careUpdate.findMany({
-        where: { visitDate: { gte: r.start, lte: r.end }, ...(staffId ? { caretakerId: staffId } : {}) },
+        // Visit reports (one per visit); task updates sent on their own are not submissions here (ADR 0017).
+        where: { visitDate: { gte: r.start, lte: r.end }, kind: 'visit', ...(staffId ? { caretakerId: staffId } : {}) },
         select: { caretakerId: true, status: true, submittedAt: true, reviewedAt: true },
       }),
     ]);
@@ -389,7 +391,8 @@ async function familyReport(auth: AuthContext, patientIdRaw: string | undefined,
   const [visits, updates, prescriptionsIssued] = await Promise.all([
     db.visit.findMany({ where: { patientId: patient.id, patient: familyCanSee(auth.userId), date: { gte: r.start, lte: r.end < today ? r.end : today } }, select: { date: true, startTime: true, status: true } }),
     db.careUpdate.findMany({
-      where: { AND: [{ patientId: patient.id, visitDate: { gte: r.start, lte: r.end } }, familyGate(auth.userId)] },
+      // Visit reports: a task update has no vitals and its task is already in the visit report (ADR 0017).
+      where: { AND: [{ patientId: patient.id, kind: 'visit', visitDate: { gte: r.start, lte: r.end } }, familyGate(auth.userId)] },
       orderBy: [{ visitDate: 'asc' }, { submittedAt: 'asc' }],
       select: { ...familyUpdateSelect, status: true },
     }),

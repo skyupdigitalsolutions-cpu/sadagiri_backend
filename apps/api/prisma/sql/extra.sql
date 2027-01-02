@@ -32,7 +32,9 @@ ALTER TABLE visits
   ) WHERE (status IN ('scheduled', 'in_progress'));
 
 -- Care updates: vital-sign ranges (packages/validation VITAL_RANGES), rejection needs a reason,
--- one non-rejected update per visit (a rejected one can be resubmitted)
+-- one non-rejected visit report per visit (a rejected one can be resubmitted), one task update per task per visit.
+-- The kind rules below came later, with migration 20270102150000_care_update_tasks (ADR 0017): the first migration
+-- still has the old one-per-visit index, and that migration drops and recreates it (new and existing databases).
 ALTER TABLE care_updates
   ADD CONSTRAINT care_updates_temperature_f CHECK (temperature_f BETWEEN 90 AND 110),
   ADD CONSTRAINT care_updates_bp_systolic   CHECK (bp_systolic BETWEEN 50 AND 300),
@@ -44,7 +46,15 @@ ALTER TABLE care_updates
   ADD CONSTRAINT care_updates_blood_sugar   CHECK (blood_sugar BETWEEN 20 AND 600),
   ADD CONSTRAINT care_updates_rejection_reason CHECK (status <> 'rejected' OR rejection_reason IS NOT NULL);
 CREATE UNIQUE INDEX care_updates_one_per_visit
-  ON care_updates (visit_id) WHERE visit_id IS NOT NULL AND status <> 'rejected';
+  ON care_updates (visit_id) WHERE visit_id IS NOT NULL AND status <> 'rejected' AND kind = 'visit';
+CREATE UNIQUE INDEX care_updates_one_per_task
+  ON care_updates (visit_id, plan_task_id) WHERE kind = 'task';
+ALTER TABLE care_updates
+  ADD CONSTRAINT care_updates_kind_shape CHECK (
+    (kind = 'visit' AND plan_task_id IS NULL AND withdrawn_at IS NULL)
+    OR (kind = 'task' AND plan_task_id IS NOT NULL AND visit_id IS NOT NULL)
+  ),
+  ADD CONSTRAINT care_updates_withdrawn_rejected CHECK (withdrawn_at IS NULL OR status = 'rejected');
 
 -- Prescriptions: rejection needs a reason; something must say what was prescribed
 ALTER TABLE prescriptions

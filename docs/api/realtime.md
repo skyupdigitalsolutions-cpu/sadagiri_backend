@@ -24,9 +24,9 @@ Events are written to `outbox_events` in the same transaction as the change, the
 
 | Event | Payload (besides `eventId`, `at`) | Sent to | Listened to by |
 |---|---|---|---|
-| `care-update:submitted` | careUpdateId, patientId, patientName, caretakerName | role:admin | admin-web |
-| `care-update:approved` | careUpdateId, patientId, patientName | role:admin, the caretaker's user room, patient family room | all four |
-| `care-update:rejected` | careUpdateId, patientId, patientName, reason? | role:admin, the caretaker's user room (never family) | admin-web, care-mobile |
+| `care-update:submitted` | careUpdateId, kind (visit \| task), patientId, patientName, caretakerName | role:admin | admin-web |
+| `care-update:approved` | careUpdateId, kind, patientId, patientName | role:admin, the caretaker's user room, patient family room | all four |
+| `care-update:rejected` | careUpdateId, kind, patientId, patientName, reason? | role:admin, the caretaker's user room (never family) | admin-web, care-mobile |
 | `visit:scheduled` | visitId, patientId | the staff member, patient family room, role:admin | all four |
 | `visit:cancelled` | visitId, patientId | same | all four |
 | `visit:status-changed` | visitId, patientId, status | same | all four |

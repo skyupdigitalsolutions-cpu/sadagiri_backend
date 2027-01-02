@@ -5,7 +5,8 @@ import { idParam } from '../../common/schemas';
 import { parse } from '../../common/validation';
 import { careUpdateReview } from './care-update-review';
 import { careUpdateSubmission } from './care-update-submission';
-import { careUpdateListQuery, careUpdateResubmitBody, careUpdateSubmitBody, mineQuery, rejectBody } from './care-updates.schemas';
+import { careUpdateTasks } from './care-update-tasks';
+import { careUpdateListQuery, careUpdateResubmitBody, careUpdateSubmitBody, mineQuery, rejectBody, taskResubmitBody, taskSubmitBody } from './care-updates.schemas';
 import { careUpdatesService as svc } from './care-updates.service';
 
 export const careUpdatesController = {
@@ -15,6 +16,16 @@ export const careUpdatesController = {
   }) satisfies RequestHandler,
   submit: (async (req, res) => {
     sendData(res, await careUpdateSubmission.submit(authOf(req), parse(careUpdateSubmitBody, req.body), metaOf(req)), 201);
+  }) satisfies RequestHandler,
+  submitTask: (async (req, res) => {
+    sendData(res, await careUpdateTasks.submit(authOf(req), parse(taskSubmitBody, req.body), metaOf(req)), 201);
+  }) satisfies RequestHandler,
+  resubmitTask: (async (req, res) => {
+    const id = idParam(req.params);
+    sendData(res, await careUpdateTasks.resubmit(authOf(req), id, parse(taskResubmitBody, req.body), metaOf(req)));
+  }) satisfies RequestHandler,
+  withdraw: (async (req, res) => {
+    sendData(res, await careUpdateTasks.withdraw(authOf(req), idParam(req.params), metaOf(req)));
   }) satisfies RequestHandler,
   detail: (async (req, res) => {
     sendData(res, await svc.detail(authOf(req), idParam(req.params)));

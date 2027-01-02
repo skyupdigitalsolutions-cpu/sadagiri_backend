@@ -8,6 +8,7 @@ import type {
   ActivityType,
   AlertStatus,
   CarePlanStatus,
+  CareUpdateKind,
   CareUpdateStatus,
   Gender,
   PatientStatus,
@@ -164,6 +165,8 @@ export interface VitalsRecord {
 
 export interface CareUpdate {
   _id: Id;
+  /** visit = the final visit report; task = one task sent while the visit runs (exactly one done task, no vitals). */
+  kind: CareUpdateKind;
   patient: Ref;
   visit: { _id: Id; start: IsoDate; end: IsoDate };
   submittedBy: Ref & { role: UserRole };
@@ -172,6 +175,8 @@ export interface CareUpdate {
   submittedAt: IsoDate;
   checkInAt?: IsoDate | null;
   checkOutAt?: IsoDate | null;
+  /** Task updates: when the task was done (from the phone). */
+  completedAt?: IsoDate | null;
   withinRadius?: boolean;
   tasks: Array<{ title: string; category: TaskCategory; done: boolean; note?: string }>;
   vitals: VitalsRecord;
@@ -186,6 +191,8 @@ export interface CareUpdate {
 /** Admin view of one update: plus the patient's latest other approved updates, for comparison (up to 3). */
 export interface CareUpdateDetail extends CareUpdate {
   previous: CareUpdate[];
+  /** Visit reports: the tasks of the same visit already sent on their own, with their status. */
+  sentTasks?: Array<{ _id: Id; title: string; status: CareUpdateStatus; submittedAt: IsoDate; withdrawn: boolean }>;
 }
 
 export interface CareUpdateHistoryEntry {

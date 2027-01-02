@@ -10,6 +10,10 @@ export const careUpdateSelect = {
   patientId: true,
   caretakerId: true,
   visitId: true,
+  kind: true,
+  planTaskId: true,
+  completedAt: true,
+  withdrawnAt: true,
   visitDate: true,
   checkInAt: true,
   checkOutAt: true,
@@ -81,6 +85,7 @@ async function common(r: CareUpdateRow): Promise<CareUpdate> {
   const concern = r.concerns[0];
   return {
     _id: r.id,
+    kind: r.kind,
     patient: { _id: r.patient.id, name: r.patient.name },
     visit: visitOf(r),
     submittedBy: { _id: r.caretaker.id, name: r.caretaker.name, role: r.caretaker.role },
@@ -89,6 +94,7 @@ async function common(r: CareUpdateRow): Promise<CareUpdate> {
     submittedAt: r.submittedAt.toISOString(),
     checkInAt: r.checkInAt?.toISOString() ?? null,
     checkOutAt: r.checkOutAt?.toISOString() ?? null,
+    ...(r.kind === 'task' ? { completedAt: r.completedAt?.toISOString() ?? null } : {}),
     tasks: r.tasks.map((t) => ({ title: t.title, category: t.category, done: t.done, ...(t.note ? { note: t.note } : {}) })),
     vitals: vitalsOf(r),
     notes: r.notes,
@@ -128,6 +134,7 @@ export async function toStaffCareUpdate(r: CareUpdateRow): Promise<StaffCareUpda
     ...(r.mobility ? { mobility: r.mobility as unknown as NonNullable<StaffCareUpdate['mobility']> } : {}),
     // Index-aligned with tasks (care-mobile draftFromRejected); a task whose plan task was deleted keeps its row id.
     taskIds: r.tasks.map((t) => t.carePlanTaskId ?? t.id),
+    ...(r.kind === 'task' ? { withdrawnAt: r.withdrawnAt?.toISOString() ?? null } : {}),
   };
 }
 

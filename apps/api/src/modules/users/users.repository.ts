@@ -56,7 +56,7 @@ export const usersRepository = {
   async staffStats(db: Client, userId: string, monthStart: Date, nextMonthStart: Date) {
     const [visitsThisMonth, updatesApproved, patients] = await Promise.all([
       db.visit.count({ where: { caretakerId: userId, status: 'completed', date: { gte: monthStart, lt: nextMonthStart } } }),
-      db.careUpdate.count({ where: { caretakerId: userId, status: 'approved' } }),
+      db.careUpdate.count({ where: { caretakerId: userId, status: 'approved', kind: 'visit' } }),
       db.patientAssignment.count({ where: { staffId: userId, unassignedAt: null } }),
     ]);
     return { visitsThisMonth, updatesApproved, patients };

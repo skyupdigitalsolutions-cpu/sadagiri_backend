@@ -23,7 +23,8 @@ export const delayedWhere = (cutoff: { date: Date; time: Date }): Prisma.VisitWh
   OR: [{ date: { lt: cutoff.date } }, { date: cutoff.date, startTime: { lt: cutoff.time } }],
 });
 
-export const familyVisitSelect = { ...visitSelect, careUpdates: { where: { status: 'approved' }, take: 1, select: { id: true } } } as const;
+/** The visit's approved visit report (a task sent on its own does not make a visit look reported, ADR 0017). */
+export const familyVisitSelect = { ...visitSelect, careUpdates: { where: { status: 'approved', kind: 'visit' }, take: 1, select: { id: true } } } as const;
 
 /** Own visit with what check-in, check-out and the detail screen need. */
 export const ownVisitSelect = {
@@ -140,6 +141,15 @@ export const visitsRepository = {
       where: { patientId, unassignedAt: null, role: 'doctor', staff: { accountStatus: 'active' } },
       orderBy: { assignedAt: 'asc' },
       select: { staff: { select: { id: true, name: true, mobile: true, specialisation: true } } },
+    });
+  },
+
+  /** Task updates of a visit (GET /visits/:id taskUpdates, ADR 0017). */
+  taskUpdates(db: Client, visitId: string) {
+    return db.careUpdate.findMany({
+      where: { visitId, kind: 'task' },
+      orderBy: { submittedAt: 'asc' },
+      select: { id: true, planTaskId: true, status: true, version: true, rejectionReason: true, submittedAt: true, withdrawnAt: true, _count: { select: { photos: true } } },
     });
   },
 

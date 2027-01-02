@@ -35,7 +35,8 @@
   "live": {
     "careUpdate": "A new care update is available",
     "visitScheduled": "A new visit has been scheduled",
-    "prescription": "A new prescription is available"
+    "prescription": "A new prescription is available",
+    "careTask": "A care task was just approved. See it on the timeline."
   },
   "loadFailed": "We’re having trouble loading this information. Please try refreshing.",
   "downloadFailed": "Couldn’t download the file. Please check your connection and try again.",

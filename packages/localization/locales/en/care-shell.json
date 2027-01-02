@@ -49,7 +49,9 @@
   "live": {
     "approved": "Your care update for {{name}} has been approved",
     "rejected": "Your care update for {{name}} needs changes — tap to view feedback",
-    "visitCancelled": "A visit was cancelled. Your schedule has been updated."
+    "visitCancelled": "A visit was cancelled. Your schedule has been updated.",
+    "taskApproved": "Task approved for {{name}}",
+    "taskRejected": "A task for {{name}} needs changes — tap to view feedback"
   },
   "attach": {
     "title": "Add a photo or file",

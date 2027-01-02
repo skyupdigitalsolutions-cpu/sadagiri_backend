@@ -26,6 +26,9 @@ export const lockedSelect = {
   id: true,
   status: true,
   version: true,
+  kind: true,
+  planTaskId: true,
+  withdrawnAt: true,
   patientId: true,
   caretakerId: true,
   visitId: true,
@@ -35,6 +38,7 @@ export const lockedSelect = {
   patient: { select: { id: true, name: true } },
   caretaker: { select: { id: true, name: true } },
   photos: { select: { uploadId: true } },
+  tasks: { take: 1, orderBy: { sortOrder: 'asc' }, select: { title: true } },
   concerns: { orderBy: { reportedAt: 'desc' }, take: 1, select: { severity: true, description: true } },
 } as const satisfies Prisma.CareUpdateSelect;
 export type LockedRow = Prisma.CareUpdateGetPayload<{ select: typeof lockedSelect }>;
@@ -74,9 +78,23 @@ export const careUpdatesRepository = {
     return db.visit.findFirst({ where: { id: visitId, caretakerId: staffId }, select: submitVisitSelect });
   },
 
-  /** A care update for the visit that is pending or approved (one live update per visit). */
+  /** A visit report for the visit that is pending or approved (one live visit report per visit; task updates do not count). */
   liveForVisit(db: Client, visitId: string) {
-    return db.careUpdate.findFirst({ where: { visitId, status: { not: 'rejected' } }, select: { id: true, status: true } });
+    return db.careUpdate.findFirst({ where: { visitId, kind: 'visit', status: { not: 'rejected' } }, select: { id: true, status: true } });
+  },
+
+  /** The task update for one task of a visit (at most one, whatever its status: care_updates_one_per_task). */
+  taskUpdateFor(db: Client, visitId: string, planTaskId: string) {
+    return db.careUpdate.findFirst({ where: { visitId, kind: 'task', planTaskId }, select: { id: true, status: true, version: true } });
+  },
+
+  /** Task updates of a visit, for GET /visits/:id (taskUpdates) and the final report's done rule. */
+  taskUpdatesOfVisit(db: Client, visitId: string) {
+    return db.careUpdate.findMany({
+      where: { visitId, kind: 'task' },
+      orderBy: { submittedAt: 'asc' },
+      select: { id: true, planTaskId: true, status: true, version: true, rejectionReason: true, submittedAt: true, withdrawnAt: true, _count: { select: { photos: true } } },
+    });
   },
 
   /** Plan tasks of this patient among the submitted ids: their title and category are copied into the update. */

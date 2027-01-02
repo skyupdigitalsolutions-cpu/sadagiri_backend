@@ -16,6 +16,11 @@
     "tasks": "Tasks completed",
     "notes": "Caretaker notes",
     "vitals": "Vitals recorded",
-    "concern": "Concern noted"
+    "concern": "Concern noted",
+    "kindTask": "Task",
+    "kindVisit": "Visit report",
+    "taskDone": "Task done",
+    "doneAt": "Done at {{time}}",
+    "note": "Note from the caretaker"
   }
 }

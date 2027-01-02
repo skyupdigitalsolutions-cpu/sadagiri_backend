@@ -19,10 +19,11 @@ export const staffHomeService = {
     const [visits, rejected, messages, notifications] = await Promise.all([
       db.visit.findMany({ where: { caretakerId: auth.userId, date: istDate() }, orderBy: [{ startTime: 'asc' }, { id: 'asc' }], select: staffVisitSelect }),
       db.careUpdate.findMany({
-        where: { caretakerId: auth.userId, status: 'rejected' },
+        // A withdrawn task ("I did not do this task", ADR 0017) no longer needs changes.
+        where: { caretakerId: auth.userId, status: 'rejected', withdrawnAt: null },
         orderBy: { reviewedAt: 'desc' },
         take: 20,
-        select: { id: true, rejectionReason: true, visitDate: true, patient: { select: { id: true, name: true } }, visit: { select: { date: true, startTime: true } } },
+        select: { id: true, kind: true, rejectionReason: true, visitDate: true, tasks: { take: 1, orderBy: { sortOrder: 'asc' }, select: { title: true } }, patient: { select: { id: true, name: true } }, visit: { select: { date: true, startTime: true } } },
       }),
       db.conversationParticipant.aggregate({ where: { userId: auth.userId }, _sum: { unreadCount: true } }),
       db.notification.count({ where: { recipientId: auth.userId, read: false } }),
@@ -35,6 +36,8 @@ export const staffHomeService = {
       todayVisits,
       needsChanges: rejected.map((u) => ({
         _id: u.id,
+        kind: u.kind,
+        ...(u.kind === 'task' && u.tasks[0] ? { task: u.tasks[0].title } : {}),
         patient: { _id: u.patient.id, name: u.patient.name },
         visitDate: (u.visit ? visitStart(u.visit) : u.visitDate).toISOString(),
         reason: u.rejectionReason,

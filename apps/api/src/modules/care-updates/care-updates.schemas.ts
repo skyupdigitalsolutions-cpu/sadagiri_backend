@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MEAL_INTAKE, MOBILITY_ACTIVITIES, SEVERITIES, TASK_CATEGORIES } from '@fc/contracts';
+import { CARE_UPDATE_KINDS, MEAL_INTAKE, MOBILITY_ACTIVITIES, SEVERITIES, TASK_CATEGORIES } from '@fc/contracts';
 import { checkCareUpdate, checkVitals, rejectUpdateSchema, type VitalsInput } from '@fc/validation';
 import { AppError } from '../../common/errors';
 import { allOr, pageQueryShape } from '../../common/schemas';
@@ -28,6 +28,7 @@ export const careUpdateListQuery = z
     sort: pageQueryShape.sort,
     patientId: z.string().trim().optional(),
     status: allOr(STORED_STATUSES),
+    kind: allOr(CARE_UPDATE_KINDS),
     startDate: day.optional(),
     endDate: day.optional(),
     category: z
@@ -41,7 +42,7 @@ export const careUpdateListQuery = z
 export type CareUpdateListQuery = z.output<typeof careUpdateListQuery>;
 
 /** GET /care-updates/mine (staff). */
-export const mineQuery = z.object({ page: pageQueryShape.page, limit: pageQueryShape.limit, status: allOr(STORED_STATUSES) });
+export const mineQuery = z.object({ page: pageQueryShape.page, limit: pageQueryShape.limit, status: allOr(STORED_STATUSES), kind: allOr(CARE_UPDATE_KINDS) });
 export type MineQuery = z.output<typeof mineQuery>;
 
 /* ───────────── Submission ───────────── */
@@ -94,6 +95,20 @@ export const careUpdateResubmitBody = z.object({ ...contentShape, baseVersion: z
 export type CareUpdateContent = z.output<z.ZodObject<typeof contentShape>>;
 export type CareUpdateSubmitInput = z.output<typeof careUpdateSubmitBody>;
 export type CareUpdateResubmitInput = z.output<typeof careUpdateResubmitBody>;
+
+/* ───────────── One task on its own (ADR 0017) ───────────── */
+
+export const MAX_TASK_PHOTOS = 3;
+const taskContentShape = {
+  photoIds: z.array(z.string().trim().max(64)).max(MAX_TASK_PHOTOS, 'update.taskPhotos').default([]),
+  note: z.string().trim().max(500, 'update.taskNoteLong').default(''),
+  completedAt: instant('update.taskTime'),
+  clientUpdatedAt: instant('VALIDATION_ERROR'),
+};
+export const taskSubmitBody = z.object({ visitId: z.string().trim().max(64), taskId: z.string().trim().max(64), ...taskContentShape });
+export const taskResubmitBody = z.object({ ...taskContentShape, baseVersion: z.number().int().min(1) });
+export type TaskSubmitInput = z.output<typeof taskSubmitBody>;
+export type TaskResubmitInput = z.output<typeof taskResubmitBody>;
 
 /** Columns are SMALLINT (whole numbers) or one decimal; the DB CHECK on weight starts at 1 kg. */
 const WHOLE = ['pulse', 'systolic', 'diastolic', 'spo2', 'bloodSugar'] as const;

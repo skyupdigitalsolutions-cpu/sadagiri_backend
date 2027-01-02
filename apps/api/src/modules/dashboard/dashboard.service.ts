@@ -184,11 +184,24 @@ export const dashboardService = {
     });
   },
 
-  /** Today's (IST) care updates, every status: tasks done of tasks listed, and done tasks per category. */
+  /**
+   * Today's (IST) care updates, every status: tasks done of tasks listed, and done tasks per category. Visit reports,
+   * plus tasks sent on their own (not rejected) for visits without a live visit report yet: once the report is in,
+   * it lists those tasks as done, so each task is counted once (ADR 0017).
+   */
   taskCompletion(): Promise<TaskCompletion> {
     return cached('tasks', async () => {
       const db = getDb();
-      const where = { careUpdate: { visitDate: istDate() } };
+      const visitDate = istDate();
+      const where = {
+        careUpdate: {
+          visitDate,
+          OR: [
+            { kind: 'visit' as const },
+            { kind: 'task' as const, status: { not: 'rejected' as const }, visit: { careUpdates: { none: { kind: 'visit' as const, status: { not: 'rejected' as const } } } } },
+          ],
+        },
+      };
       const [total, completed, byCat] = await Promise.all([
         db.careUpdateTask.count({ where }),
         db.careUpdateTask.count({ where: { ...where, done: true } }),
@@ -206,7 +219,7 @@ export const dashboardService = {
       const patient = { select: { name: true } } as const;
       const take = limit;
       const [submitted, decisions, checkIns, completed, missed, alerts, registrations, prescriptions] = await Promise.all([
-        db.careUpdate.findMany({ orderBy: { submittedAt: 'desc' }, take, select: { id: true, submittedAt: true, version: true, caretaker: actor, patient } }),
+        db.careUpdate.findMany({ orderBy: { submittedAt: 'desc' }, take, select: { id: true, kind: true, submittedAt: true, version: true, caretaker: actor, patient } }),
         db.approvalRecord.findMany({ where: { subjectType: 'care_update' }, orderBy: { decidedAt: 'desc' }, take, select: { id: true, subjectId: true, decision: true, decidedAt: true, decidedBy: actor } }),
         db.visit.findMany({ where: { checkInAt: { not: null } }, orderBy: { checkInAt: 'desc' }, take, select: { id: true, checkInAt: true, caretaker: actor, patient } }),
         db.visit.findMany({ where: { status: 'completed', checkOutAt: { not: null } }, orderBy: { checkOutAt: 'desc' }, take, select: { id: true, checkOutAt: true, caretaker: actor, patient } }),
@@ -226,7 +239,7 @@ export const dashboardService = {
         description,
       });
       const all: Activity[] = [
-        ...submitted.map((c) => item(`cu-${c.id}-${c.version}`, 'care_update_submitted', c.caretaker, c.patient.name, c.submittedAt, `Care update for ${c.patient.name}`)),
+        ...submitted.map((c) => item(`cu-${c.id}-${c.version}`, 'care_update_submitted', c.caretaker, c.patient.name, c.submittedAt, c.kind === 'task' ? `Task completed for ${c.patient.name}` : `Care update for ${c.patient.name}`)),
         ...decisions.map((d) => item(`ar-${d.id}`, d.decision === 'approved' ? 'care_update_approved' : 'care_update_rejected', d.decidedBy, patientOfUpdate.get(d.subjectId) ?? null, d.decidedAt, `Care update ${d.decision}`)),
         ...checkIns.map((v) => item(`in-${v.id}`, 'visit_checked_in', v.caretaker, v.patient.name, v.checkInAt as Date, `Checked in at ${v.patient.name}`)),
         ...completed.map((v) => item(`out-${v.id}`, 'visit_completed', v.caretaker, v.patient.name, v.checkOutAt as Date, `Visit completed for ${v.patient.name}`)),

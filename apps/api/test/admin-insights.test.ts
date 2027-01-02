@@ -102,7 +102,15 @@ describe('admin dashboards', () => {
     ]);
     const res = await request(app).get(api('/dashboard/task-completion')).set('Authorization', admin);
     expect(res.body.data).toEqual({ completed: 7, total: 10, byCategory: [{ category: 'medication', count: 5 }, { category: 'vitals', count: 2 }] });
-    expect(fakeDb.careUpdateTask.count.mock.calls[0]![0]).toEqual({ where: { careUpdate: { visitDate: D('2026-12-24') } } });
+    expect(fakeDb.careUpdateTask.count.mock.calls[0]![0]).toEqual({
+      where: {
+        careUpdate: {
+          visitDate: D('2026-12-24'),
+          // Visit reports, plus tasks sent on their own for visits with no live visit report yet (never twice, ADR 0017).
+          OR: [{ kind: 'visit' }, { kind: 'task', status: { not: 'rejected' }, visit: { careUpdates: { none: { kind: 'visit', status: { not: 'rejected' } } } } }],
+        },
+      },
+    });
   });
 
   it('recent-activity: from the domain tables, newest first, limited', async () => {

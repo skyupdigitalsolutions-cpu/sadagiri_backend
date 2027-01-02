@@ -55,6 +55,7 @@ export const careUpdatesService = {
         and.push({ patientId: q.patientId.toLowerCase() });
       }
     }
+    if (q.kind) and.push({ kind: q.kind });
     if (q.startDate) and.push({ visitDate: { gte: utcDay(q.startDate) } });
     if (q.endDate) and.push({ visitDate: { lte: utcDay(q.endDate) } });
     if (q.category.length) and.push({ tasks: { some: { done: true, category: { in: q.category } } } });
@@ -81,13 +82,23 @@ export const careUpdatesService = {
     }
     const row = await repo.find(db, { id });
     if (!row) throw notFound();
+    // Compared with the same kind: earlier visit reports, or earlier approved sends of the same task.
     const previous = await db.careUpdate.findMany({
-      where: { patientId: row.patientId, status: 'approved', id: { not: id } },
+      where: { patientId: row.patientId, status: 'approved', id: { not: id }, kind: row.kind, ...(row.kind === 'task' ? { planTaskId: row.planTaskId } : {}) },
       orderBy: [{ visitDate: 'desc' }, { submittedAt: 'desc' }],
       take: PREVIOUS,
       select: careUpdateSelect,
     });
-    return { ...(await toAdminCareUpdate(row)), previous: await Promise.all(previous.map(toAdminCareUpdate)) };
+    const detail: CareUpdateDetail = { ...(await toAdminCareUpdate(row)), previous: await Promise.all(previous.map(toAdminCareUpdate)) };
+    if (row.kind === 'visit' && row.visitId) {
+      const sent = await db.careUpdate.findMany({
+        where: { visitId: row.visitId, kind: 'task' },
+        orderBy: { submittedAt: 'asc' },
+        select: { id: true, status: true, submittedAt: true, withdrawnAt: true, tasks: { take: 1, select: { title: true } } },
+      });
+      detail.sentTasks = sent.map((t) => ({ _id: t.id, title: t.tasks[0]?.title ?? '', status: t.status, submittedAt: t.submittedAt.toISOString(), withdrawn: t.withdrawnAt !== null }));
+    }
+    return detail;
   },
 
   async counts(): Promise<StatusCounts> {
@@ -96,13 +107,15 @@ export const careUpdatesService = {
 
   /** GET /care-updates/mine: the caller's submissions, newest first. */
   async mine(auth: AuthContext, q: MineQuery): Promise<{ items: StaffCareUpdate[]; pagination: Pagination }> {
-    const where: Prisma.CareUpdateWhereInput = { caretakerId: auth.userId, ...(q.status ? { status: q.status } : {}) };
+    // A withdrawn task ("I did not do this task") no longer needs changes: left out of the rejected filter.
+    const where: Prisma.CareUpdateWhereInput = { caretakerId: auth.userId, ...(q.status ? { status: q.status } : {}), ...(q.status === 'rejected' ? { withdrawnAt: null } : {}), ...(q.kind ? { kind: q.kind } : {}) };
     const { rows, total } = await repo.list(getDb(), where, [{ submittedAt: 'desc' }, { id: 'desc' }], q.page, q.limit);
     return { items: await Promise.all(rows.map(toStaffCareUpdate)), pagination: pagination(q.page, q.limit, total) };
   },
 
   async mineCounts(auth: AuthContext): Promise<StatusCounts> {
-    return countsOf(await repo.countsBy(getDb(), { caretakerId: auth.userId }));
+    // Withdrawn task updates are not counted (they left "needs changes").
+    return countsOf(await repo.countsBy(getDb(), { caretakerId: auth.userId, withdrawnAt: null }));
   },
 
   /** Submissions (audit create / resubmit) and decisions (approval_records), oldest first. */

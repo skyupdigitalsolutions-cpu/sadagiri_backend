@@ -91,5 +91,30 @@
       "missing_details": "Missing details",
       "other": "Other"
     }
+  },
+  "kind": {
+    "task": "Task",
+    "visit": "Visit report"
+  },
+  "kindFilter": {
+    "label": "Type",
+    "all": "All types",
+    "task": "Tasks",
+    "visit": "Visit reports"
+  },
+  "taskCard": {
+    "task": "Task",
+    "doneAt": "Done at",
+    "note": "Note",
+    "noNote": "No note",
+    "photo": "Photo",
+    "noPhoto": "No photo",
+    "approved": "Task approved. The family can see it now.",
+    "intro": "One task sent while the visit is still running. Approving shows it to the family straight away."
+  },
+  "sentTasks": {
+    "title": "Tasks already sent on their own",
+    "withdrawn": "Withdrawn",
+    "none": "No tasks were sent on their own for this visit."
   }
 }

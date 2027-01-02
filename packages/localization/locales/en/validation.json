@@ -140,7 +140,10 @@
     "concern": "Please describe the concern",
     "concernLong": "Concern description can be at most 2,000 characters",
     "photoMissing": "A photo could not be used. Remove it and add it again",
-    "taskNotInVisit": "A task isn't part of this visit's care plan. Refresh the visit and try again"
+    "taskNotInVisit": "A task isn't part of this visit's care plan. Refresh the visit and try again",
+    "taskPhotos": "You can add up to 3 photos to a task",
+    "taskNoteLong": "The note can be at most 500 characters",
+    "taskTime": "The time the task was done isn't valid"
   },
   "emergency": {
     "patient": "Please choose the patient",

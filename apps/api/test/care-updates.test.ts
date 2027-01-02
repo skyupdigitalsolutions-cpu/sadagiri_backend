@@ -124,7 +124,7 @@ describe('POST /care-updates', () => {
     await submit();
     expect(outboxEvents().find(([n]) => n === 'care-update:submitted')).toEqual([
       'care-update:submitted',
-      { to: ['role:admin'], data: { careUpdateId: CU, patientId: PATIENT, patientName: 'Lakshmi Devi', caretakerName: 'Asha Nair' } },
+      { to: ['role:admin'], data: { careUpdateId: CU, kind: 'visit', patientId: PATIENT, patientName: 'Lakshmi Devi', caretakerName: 'Asha Nair' } },
     ]);
     const forAdmins = notifications().filter((n) => n.type === 'care_update_submitted');
     expect(forAdmins.map((n) => n.recipientId)).toEqual([ADMIN]);
@@ -278,7 +278,7 @@ describe('POST /care-updates', () => {
 
 /* ───────────── Resubmit ───────────── */
 function mockResubmit(locked: Record<string, unknown>) {
-  fakeDb.careUpdate.findFirst.mockResolvedValueOnce({ id: CU }).mockResolvedValue(careUpdateRow({ version: 2 }));
+  fakeDb.careUpdate.findFirst.mockResolvedValueOnce({ id: CU, kind: 'visit', visitId: VISIT }).mockResolvedValue(careUpdateRow({ version: 2 }));
   fakeDb.careUpdate.findUnique.mockResolvedValue(lockedRow(locked));
   fakeDb.visit.findUnique.mockResolvedValue({ id: VISIT, patientId: PATIENT, date: new Date('2026-12-24T00:00:00Z'), startTime: new Date('1970-01-01T09:00:00Z') });
   fakeDb.careUpdateTask.findMany.mockResolvedValue([]);
@@ -432,7 +432,7 @@ describe('approve and reject', () => {
     expect(fakeDb.careUpdate.updateMany.mock.calls[0]![0]).toMatchObject({ data: { status: 'rejected', rejectionReason: REJECT_REASON, rejectionCategory: 'incorrect_information' } });
     expect(fakeDb.approvalRecord.create.mock.calls[0]![0]).toMatchObject({ data: { decision: 'rejected', reason: REJECT_REASON, category: 'incorrect_information', version: 1 } });
     expect(notifications()).toEqual([expect.objectContaining({ recipientId: STAFF, type: 'care_update_rejected', body: REJECT_REASON, title: 'Your care update for Lakshmi Devi needs changes — tap to view feedback' })]);
-    expect(outboxEvents().find(([n]) => n === 'care-update:rejected')?.[1].data).toEqual({ careUpdateId: CU, patientId: PATIENT, patientName: 'Lakshmi Devi', reason: REJECT_REASON });
+    expect(outboxEvents().find(([n]) => n === 'care-update:rejected')?.[1].data).toEqual({ careUpdateId: CU, kind: 'visit', patientId: PATIENT, patientName: 'Lakshmi Devi', reason: REJECT_REASON });
   });
 
   it('reject after approve → ALREADY_PROCESSED', async () => {

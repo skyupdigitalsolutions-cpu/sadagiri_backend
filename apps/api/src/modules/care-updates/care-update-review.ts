@@ -22,7 +22,7 @@ async function decide(id: string, apply: (tx: Tx, row: LockedRow, facts: CareUpd
     const row = await repo.lock(tx, id);
     if (!row) throw notFound();
     if (row.status !== 'pending_approval') throw new AppError('ALREADY_PROCESSED', 'This update was already processed', { details: { status: row.status } });
-    const facts: CareUpdateFacts = { id: row.id, patientId: row.patientId, patientName: row.patient.name, caretakerId: row.caretakerId, caretakerName: row.caretaker.name };
+    const facts: CareUpdateFacts = { id: row.id, kind: row.kind, ...(row.kind === 'task' ? { task: row.tasks[0]?.title ?? '' } : {}), patientId: row.patientId, patientName: row.patient.name, caretakerId: row.caretakerId, caretakerName: row.caretaker.name };
     await apply(tx, row, facts, new Date());
   });
   requestOutboxPublish();
@@ -36,7 +36,7 @@ async function setStatus(tx: Tx, row: LockedRow, data: { status: 'approved' | 'r
   if (!done.count) throw new AppError('ALREADY_PROCESSED', 'This update was already processed');
 }
 
-const label = (row: LockedRow) => `${row.patient.name} · ${isoDay(row.visitDate)}`;
+const label = (row: LockedRow) => `${row.patient.name} · ${isoDay(row.visitDate)}${row.kind === 'task' ? ` · ${row.tasks[0]?.title ?? ''}` : ''}`;
 
 export const careUpdateReview = {
   /** pending_approval → approved: published to the family (care-update:approved to their room). */

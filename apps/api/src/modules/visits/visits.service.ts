@@ -157,7 +157,7 @@ export const visitsService = {
     const db = getDb();
     const v = await repo.findOwn(db, id, auth.userId);
     if (!v) throw notFound();
-    const [{ tasks, carePlan }, doctor] = await Promise.all([tasksForVisit(db, v), repo.assignedDoctor(db, v.patientId)]);
+    const [{ tasks, carePlan }, doctor, sent] = await Promise.all([tasksForVisit(db, v), repo.assignedDoctor(db, v.patientId), repo.taskUpdates(db, v.id)]);
     return {
       visit: toStaffVisit(v, tasks.length),
       patient: toStaffPatientSummary(v.patient),
@@ -166,6 +166,12 @@ export const visitsService = {
       assignedDoctor: doctor
         ? { _id: doctor.staff.id, name: doctor.staff.name, mobile: doctor.staff.mobile, ...(doctor.staff.specialisation ? { specialization: doctor.staff.specialisation } : {}) }
         : null,
+      // Tasks already sent on their own (ADR 0017): the phone merges these into its draft.
+      taskUpdates: sent.flatMap((u) =>
+        u.planTaskId
+          ? [{ taskId: u.planTaskId, careUpdateId: u.id, status: u.status, version: u.version, reason: u.status === 'rejected' ? u.rejectionReason : null, submittedAt: u.submittedAt.toISOString(), photos: u._count.photos, withdrawn: u.withdrawnAt !== null }]
+          : [],
+      ),
     };
   },
 };

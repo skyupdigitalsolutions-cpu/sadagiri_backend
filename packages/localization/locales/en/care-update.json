@@ -117,7 +117,9 @@
   "resubmit": "Send corrected update",
   "queue": {
     "update": "Care update · {{name}}",
-    "resubmit": "Corrected update · {{name}}"
+    "resubmit": "Corrected update · {{name}}",
+    "task": "Task · {{task}} · {{name}}",
+    "taskResubmit": "Corrected task · {{task}} · {{name}}"
   },
   "sent": {
     "title": "Sent for review",
@@ -146,7 +148,9 @@
       "pending_approval": "Nothing waiting for approval",
       "approved": "No approved updates yet",
       "rejected": "Nothing needs changes — great work!"
-    }
+    },
+    "taskLabel": "Task",
+    "visitLabel": "Visit report"
   },
   "detail": {
     "title": "Care update",
@@ -157,6 +161,58 @@
     "noReason": "Admin returned this update. Check the tasks and notes, then resubmit.",
     "pendingNote": "Waiting for admin to review. The family sees it only after approval.",
     "draftExists": "You have started correcting this update. Your changes are saved on this phone.",
-    "continueFix": "Continue correcting"
+    "continueFix": "Continue correcting",
+    "taskTitle": "Task update",
+    "completed": "Done at",
+    "withdrawn": "You marked this task as not done. It no longer needs changes.",
+    "taskNote": "Note",
+    "photos_one": "1 photo",
+    "photos_other": "{{count}} photos"
+  },
+  "taskSend": {
+    "question": "Submit this task to admin now?",
+    "sub": "Admin checks it, then the family sees it straight away. The visit keeps running.",
+    "resubmitTitle": "Fix and send again",
+    "resubmitSub": "Admin asked for changes. Earlier photos stay attached.",
+    "addPhoto": "Add photo (optional)",
+    "camera": "Camera",
+    "gallery": "Gallery",
+    "photoN": "Task photo {{n}}",
+    "photoCount": "{{count}} of 3",
+    "keptPhotos_one": "1 earlier photo stays attached",
+    "keptPhotos_other": "{{count}} earlier photos stay attached",
+    "notePh": "Add a short note (optional)",
+    "noteLabel": "Note (optional)",
+    "send": "Submit to admin",
+    "sendAgain": "Send again",
+    "notNow": "Not now",
+    "notNowHint": "The tick stays. This task goes with the final visit report.",
+    "sent": "Task sent to admin",
+    "queued": "Saved. It will be sent when you're back online.",
+    "alreadySent": "This task was already sent. Showing its real status.",
+    "withdrawn": "Marked as not done. The task is unticked.",
+    "withdrawTitle": "You did not do this task?",
+    "withdrawBody": "The task will be unticked and will no longer need changes. You can tick and send it again later.",
+    "withdrawYes": "Yes, I did not do it",
+    "lockedHint": "Sent to admin. The tick can't be changed while it waits or after approval.",
+    "state": {
+      "notSent": "Not sent",
+      "sending": "Sending…",
+      "waitingNet": "Waiting for internet",
+      "waitingAdmin": "Waiting for admin",
+      "approved": "Approved",
+      "needsChanges": "Needs changes"
+    },
+    "submit": "Submit",
+    "fix": "Fix and send again",
+    "didNotDo": "I did not do this task",
+    "reasonFrom": "Admin: “{{reason}}”"
+  },
+  "finalReport": {
+    "alreadySent": "Already sent",
+    "tasksSentNote_one": "1 task was already sent to admin on its own.",
+    "tasksSentNote_other": "{{count}} tasks were already sent to admin on their own.",
+    "adds": "The final visit report adds vitals, food, mobility, notes and concerns, and ends the visit.",
+    "send": "Send final report and end visit"
   }
 }

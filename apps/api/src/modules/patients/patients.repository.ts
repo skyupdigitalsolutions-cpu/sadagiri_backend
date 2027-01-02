@@ -241,7 +241,7 @@ export const patientsRepository = {
         status: true,
         checkInAt: true,
         caretaker: { select: { id: true, name: true, role: true } },
-        careUpdates: { where: { status: 'approved' }, take: 1, select: { notes: true } },
+        careUpdates: { where: { status: 'approved', kind: 'visit' }, take: 1, select: { notes: true } },
       },
     });
   },
@@ -250,10 +250,10 @@ export const patientsRepository = {
     return db.patient.findUnique({ where: { id }, select: { id: true } });
   },
 
-  /** Approved care updates only (vitals shown to admins come from reviewed data). */
+  /** Approved visit reports only (vitals shown to admins come from reviewed data; a task update has no vitals). */
   vitals(db: Client, patientId: string, from: Date) {
     return db.careUpdate.findMany({
-      where: { patientId, status: 'approved', visitDate: { gte: from } },
+      where: { patientId, status: 'approved', kind: 'visit', visitDate: { gte: from } },
       orderBy: [{ visitDate: 'asc' }, { submittedAt: 'asc' }],
       select: { visitDate: true, temperatureF: true, pulse: true, bpSystolic: true, bpDiastolic: true, spo2: true, bloodSugar: true, weightKg: true },
     });

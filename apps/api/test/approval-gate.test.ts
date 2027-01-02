@@ -13,6 +13,8 @@ import {
   REJECT_REASON,
   RecordingStorage,
   STAFF,
+  TASK_A,
+  TASK_B,
   UPLOAD_1,
   UPLOAD_2,
   VISIT,
@@ -257,7 +259,7 @@ describe('realtime and notifications', () => {
     expect(res.status).toBe(200);
     const [, payload] = outboxEvents().find(([n]) => n === 'care-update:approved')!;
     expect(payload.to).toEqual(['role:admin', `user:${STAFF}`, FAMILY_ROOM]);
-    expect(payload.data).toEqual({ careUpdateId: CU, patientId: PATIENT, patientName: 'Lakshmi Devi' });
+    expect(payload.data).toEqual({ careUpdateId: CU, kind: 'visit', patientId: PATIENT, patientName: 'Lakshmi Devi' });
     const [n] = familyNotifications();
     expect(n).toMatchObject({ type: 'care_update_approved', title: 'New care update available for Lakshmi Devi', link: `/care-timeline?update=${CU}` });
     expect(JSON.stringify(n)).not.toContain(REJECT_REASON);
@@ -303,7 +305,7 @@ describe('the family serializer itself refuses unapproved rows', () => {
 describe('visit linkage for family reads stays approved-only', () => {
   it('the family visit query only ever exposes an approved careUpdateId', async () => {
     const { familyVisitSelect } = await import('../src/modules/visits/visits.repository');
-    expect(familyVisitSelect.careUpdates.where).toEqual({ status: 'approved' });
+    expect(familyVisitSelect.careUpdates.where).toEqual({ status: 'approved', kind: 'visit' });
     expect(VISIT).toBeTruthy();
   });
 });
@@ -632,5 +634,162 @@ describe('family: GET /reports?type=patient_summary and its CSV export', () => {
     expect((await request(app).get(api(`/reports/export?${q(OTHER_PATIENT, '&format=csv')}`)).set('Authorization', family)).status).toBe(404);
     expect((await request(app).get(api(`/reports/export?type=incidents&startDate=2026-12-01&endDate=2026-12-24&format=csv`)).set('Authorization', family)).status).toBe(404);
     expect(writeAudit).not.toHaveBeenCalled();
+  });
+});
+
+/* ═════════════ Task updates (ADR 0017): one task sent on its own goes through the same gate ═════════════ */
+
+const TASK_PENDING = 'cccccccc-cccc-4ccc-8ccc-0000000000a1';
+const TASK_REJECTED = 'cccccccc-cccc-4ccc-8ccc-0000000000a2';
+const TASK_WITHDRAWN = 'cccccccc-cccc-4ccc-8ccc-0000000000a3';
+const TASK_APPROVED = 'cccccccc-cccc-4ccc-8ccc-0000000000a4';
+const TASK_PENDING_PHOTO = 'bbbbbbbb-bbbb-4bbb-8bbb-0000000000a1';
+const TASK_REJECTED_PHOTO = 'bbbbbbbb-bbbb-4bbb-8bbb-0000000000a2';
+const TASK_APPROVED_PHOTO = 'bbbbbbbb-bbbb-4bbb-8bbb-0000000000a4';
+const REVIEWED = { reviewedAt: new Date('2026-12-24T04:10:00Z'), reviewedBy: { id: ADMIN, name: 'Kavya Admin' } };
+const taskRow = (over: Record<string, unknown> = {}) =>
+  careUpdateRow({
+    kind: 'task',
+    planTaskId: TASK_A,
+    completedAt: new Date('2026-12-24T03:45:00Z'),
+    checkInAt: null,
+    checkOutAt: null,
+    withinRadius: null,
+    temperatureF: null,
+    bpSystolic: null,
+    bpDiastolic: null,
+    pulse: null,
+    spo2: null,
+    bloodSugar: null,
+    nutrition: null,
+    mobility: null,
+    photos: [],
+    tasks: [{ id: 'dddddddd-dddd-4ddd-8ddd-0000000000a1', carePlanTaskId: TASK_A, title: 'Give metformin 500 mg', category: 'medication', done: true, note: null }],
+    ...over,
+  });
+const taskTable: CareUpdateFixture[] = [
+  taskRow({ id: TASK_PENDING, notes: 'Pending task note', photos: [{ caption: null, upload: fileRef(TASK_PENDING_PHOTO) }] }),
+  taskRow({ id: TASK_REJECTED, planTaskId: TASK_B, status: 'rejected', ...REVIEWED, rejectionReason: REJECT_REASON, rejectionCategory: 'incorrect_information', notes: 'Rejected task note', photos: [{ caption: null, upload: fileRef(TASK_REJECTED_PHOTO) }] }),
+  taskRow({ id: TASK_WITHDRAWN, planTaskId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3', status: 'rejected', ...REVIEWED, rejectionReason: REJECT_REASON, rejectionCategory: 'other', withdrawnAt: new Date('2026-12-24T04:20:00Z'), notes: 'Withdrawn task note' }),
+  taskRow({ id: TASK_APPROVED, planTaskId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4', status: 'approved', ...REVIEWED, notes: 'Took the tablet with water', photos: [{ caption: null, upload: fileRef(TASK_APPROVED_PHOTO) }] }),
+  ...table,
+];
+const UNAPPROVED_TASK_TEXT = [TASK_PENDING, TASK_REJECTED, TASK_WITHDRAWN, 'Pending task note', 'Rejected task note', 'Withdrawn task note', 'withdrawn'];
+
+describe('task updates: the family sees a task only after approval', () => {
+  beforeEach(() => serveCareUpdates(fakeDb.careUpdate, taskTable, links));
+
+  it('GET /care-updates: approved task and visit report only; never a pending, rejected or withdrawn task, its note or photo', async () => {
+    const res = await request(app).get(api(`/care-updates?patientId=${PATIENT}&status=all`)).set('Authorization', family);
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((u: { _id: string; kind: string }) => [u._id, u.kind])).toEqual([
+      [TASK_APPROVED, 'task'],
+      [APPROVED_ID, 'visit'],
+    ]);
+    const text = JSON.stringify(res.body);
+    for (const leak of UNAPPROVED_TASK_TEXT) expect(text).not.toContain(leak);
+    expectClean(res.body);
+    expect(storage.signed.sort()).toEqual([APPROVED_PHOTO, TASK_APPROVED_PHOTO].sort());
+  });
+
+  it('GET /care-updates?kind=task: still approved only', async () => {
+    const res = await request(app).get(api(`/care-updates?kind=task&status=pending_approval`)).set('Authorization', family);
+    expect(res.body.data.map((u: { _id: string }) => u._id)).toEqual([TASK_APPROVED]);
+    expect(res.body.data[0]).toMatchObject({ kind: 'task', notes: 'Took the tablet with water', completedAt: '2026-12-24T03:45:00.000Z', tasks: [{ title: 'Give metformin 500 mg', done: true }] });
+  });
+
+  it('GET /care-updates/:id: a pending, rejected or withdrawn task → 404 with no photo signed; the approved one → 200', async () => {
+    for (const id of [TASK_PENDING, TASK_REJECTED, TASK_WITHDRAWN]) {
+      const res = await request(app).get(api(`/care-updates/${id}`)).set('Authorization', family);
+      expect(res.status, id).toBe(404);
+    }
+    expect(storage.signed).toEqual([]);
+    const ok = await request(app).get(api(`/care-updates/${TASK_APPROVED}`)).set('Authorization', family);
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.kind).toBe('task');
+    expectClean(ok.body);
+  });
+
+  it('GET /family/dashboard: latest update is never an unapproved task', async () => {
+    serveLinkedPatient();
+    serveAlerts(taskTable);
+    serveCareUpdates(fakeDb.careUpdate, taskTable.filter((c) => c.id !== TASK_APPROVED), links);
+    const res = await request(app).get(api('/family/dashboard')).set('Authorization', family);
+    expect(res.status).toBe(200);
+    expect(res.body.data.latestCareUpdate._id).toBe(APPROVED_ID);
+    const text = JSON.stringify(res.body);
+    for (const leak of UNAPPROVED_TASK_TEXT) expect(text).not.toContain(leak);
+    expect(storage.signed).toEqual([APPROVED_PHOTO]);
+  });
+
+  it('family report: an approved task adds no record and no count (its task is in the visit report)', async () => {
+    serveLinkedPatient();
+    serveTable(fakeDb.prescription, rxTable, links);
+    const res = await request(app).get(api('/reports?type=patient_summary&patientId=' + PATIENT + '&startDate=2026-12-01&endDate=2026-12-24')).set('Authorization', family);
+    expect(res.status).toBe(200);
+    expect(res.body.data.summary.totalCareUpdates).toBe(1);
+    expect(res.body.data.records).toHaveLength(1);
+  });
+
+  it('the family serializer refuses unapproved task rows', async () => {
+    const { toFamilyCareUpdate } = await import('../src/modules/care-updates/care-updates.serializer');
+    await expect(toFamilyCareUpdate(taskTable[0]! as never)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(toFamilyCareUpdate(taskTable[1]! as never)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+});
+
+describe('task updates: realtime and notifications', () => {
+  it('submit: care-update:submitted (kind task) to admins only; "<caretaker> completed a task"; nothing for the family; the visit is not completed', async () => {
+    fakeDb.visit.findFirst.mockResolvedValue(submitVisitRow());
+    fakeDb.careUpdate.findFirst.mockReset();
+    fakeDb.careUpdate.findFirst.mockImplementation(async (args: { where: { kind?: string } }) => (args.where.kind === 'task' ? null : taskRow({ id: CU })));
+    fakeDb.carePlanTask.findMany.mockResolvedValue([{ id: TASK_A, title: 'Give metformin 500 mg', category: 'medication' }]);
+    fakeDb.careUpdate.create.mockResolvedValue({ id: CU });
+    servePlan(fakeDb);
+    fakeDb.user.findMany.mockImplementation(async (args: { where: { role: unknown } }) =>
+      args.where.role === 'family' ? [{ id: FAMILY, notificationPreferences: {} }] : [{ id: ADMIN, notificationPreferences: {} }],
+    );
+    const res = await request(app)
+      .post(api('/care-updates/task'))
+      .set('Authorization', staff)
+      .set('Idempotency-Key', 'gate-task-submit-01')
+      .send({ visitId: VISIT, taskId: TASK_A, photoIds: [], note: 'Took the tablet with water', completedAt: '2026-12-24T03:45:00.000Z', clientUpdatedAt: '2026-12-24T03:45:00.000Z' });
+    expect(res.status).toBe(201);
+    const [, payload] = outboxEvents().find(([n]) => n === 'care-update:submitted')!;
+    expect(payload).toEqual({ to: ['role:admin'], data: { careUpdateId: CU, kind: 'task', patientId: PATIENT, patientName: 'Lakshmi Devi', caretakerName: 'Asha Nair' } });
+    expect(notifications()).toEqual([
+      expect.objectContaining({ recipientId: ADMIN, type: 'care_update_submitted', title: 'Asha Nair completed a task for Lakshmi Devi', body: 'Give metformin 500 mg · Pending your review', link: `/approvals?id=${CU}` }),
+    ]);
+    expect(familyEvents()).toEqual([]);
+    expect(familyNotifications()).toEqual([]);
+    expect(fakeDb.visit.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('reject: to admins and the caretaker only, the caretaker gets a push naming the task; the family is never told', async () => {
+    fakeDb.careUpdate.findUnique.mockResolvedValue(lockedRow({ kind: 'task', planTaskId: TASK_A }));
+    fakeDb.careUpdate.findFirst.mockResolvedValue(taskRow({ id: CU, status: 'rejected', ...REVIEWED, rejectionReason: REJECT_REASON }));
+    const res = await request(app).post(api(`/care-updates/${CU}/reject`)).set('Authorization', admin).set('Idempotency-Key', 'gate-task-reject-1').send({ reason: REJECT_REASON, category: 'incorrect_information' });
+    expect(res.status).toBe(200);
+    const [, payload] = outboxEvents().find(([n]) => n === 'care-update:rejected')!;
+    expect(payload.to).toEqual(['role:admin', `user:${STAFF}`]);
+    expect(payload.data.kind).toBe('task');
+    expect(notifications()).toEqual([expect.objectContaining({ recipientId: STAFF, type: 'care_update_rejected', title: 'Task “Give metformin 500 mg” for Lakshmi Devi needs changes — tap to view feedback', body: REJECT_REASON })]);
+    expect(familyEvents()).toEqual([]);
+    expect(familyNotifications()).toEqual([]);
+  });
+
+  it('approve: the family room gets care-update:approved (kind task); the family push has no task name; no push for the caretaker', async () => {
+    fakeDb.careUpdate.findUnique.mockResolvedValue(lockedRow({ kind: 'task', planTaskId: TASK_A }));
+    fakeDb.careUpdate.findFirst.mockResolvedValue(taskRow({ id: CU, status: 'approved', ...REVIEWED }));
+    fakeDb.user.findMany.mockResolvedValue([{ id: FAMILY, notificationPreferences: {} }]);
+    const res = await request(app).post(api(`/care-updates/${CU}/approve`)).set('Authorization', admin).set('Idempotency-Key', 'gate-task-approve1');
+    expect(res.status).toBe(200);
+    const [, payload] = outboxEvents().find(([n]) => n === 'care-update:approved')!;
+    expect(payload.to).toEqual(['role:admin', `user:${STAFF}`, FAMILY_ROOM]);
+    expect(payload.data).toEqual({ careUpdateId: CU, kind: 'task', patientId: PATIENT, patientName: 'Lakshmi Devi' });
+    expect(notifications().filter((n) => n.recipientId === STAFF)).toEqual([]);
+    const [n] = familyNotifications();
+    expect(n).toMatchObject({ type: 'care_update_approved', title: 'New care update for Lakshmi Devi', link: `/care-timeline?update=${CU}` });
+    expect(JSON.stringify(n)).not.toContain('metformin');
   });
 });
