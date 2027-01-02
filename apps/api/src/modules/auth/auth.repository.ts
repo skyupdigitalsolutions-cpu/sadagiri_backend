@@ -87,7 +87,7 @@ export const authRepository = {
 
   createSession(
     db: Client,
-    data: { id: string; userId: string; refreshTokenHash: string; platform: DevicePlatform; userAgent: string | null; ipAddress: string | null; rememberMe: boolean; expiresAt: Date },
+    data: { id: string; userId: string; refreshTokenHash: string; platform: DevicePlatform; userAgent: string | null; ipAddress: string | null; rememberMe: boolean; expiresAt: Date; locationCheckedOn?: Date | null },
   ) {
     return db.session.create({ data, select: { id: true } });
   },
@@ -103,16 +103,17 @@ export const authRepository = {
         lastUsedAt: true,
         expiresAt: true,
         revokedAt: true,
+        locationCheckedOn: true,
         user: { select: { role: true, accountStatus: true } },
       },
     });
   },
 
   /** Compare-and-swap on the current hash: of two refreshes racing with the same token, one wins. */
-  async rotateSession(db: Client, sessionId: string, fromHash: string, toHash: string, expiresAt: Date, ipAddress: string | null): Promise<boolean> {
+  async rotateSession(db: Client, sessionId: string, fromHash: string, toHash: string, expiresAt: Date, ipAddress: string | null, locationCheckedOn?: Date | null): Promise<boolean> {
     const { count } = await db.session.updateMany({
       where: { id: sessionId, refreshTokenHash: fromHash, revokedAt: null },
-      data: { refreshTokenHash: toHash, lastUsedAt: new Date(), expiresAt, ipAddress },
+      data: { refreshTokenHash: toHash, lastUsedAt: new Date(), expiresAt, ipAddress, ...(locationCheckedOn ? { locationCheckedOn } : {}) },
     });
     return count === 1;
   },

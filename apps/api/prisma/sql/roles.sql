@@ -14,3 +14,8 @@ REVOKE ALL ON _prisma_migrations FROM fc_app, fc_readonly;
 GRANT EXECUTE ON FUNCTION purge_audit_logs(interval, int) TO fc_app;
 -- Reporting users never see sign-in secrets or replayed responses
 REVOKE SELECT ON sessions, device_tokens, idempotency_keys FROM fc_readonly;
+-- Caretaker sign-in locations (ADR 0016): the app locks, resets (UPDATE) and never deletes a place; the check
+-- history is append-only except the 90-day cleanup. Coordinates are for admins in the app, not for reporting.
+REVOKE DELETE, TRUNCATE ON caretaker_login_locations FROM fc_app;
+REVOKE UPDATE, TRUNCATE ON login_location_checks FROM fc_app;
+REVOKE SELECT ON caretaker_login_locations, login_location_checks FROM fc_readonly;

@@ -48,6 +48,7 @@ Every object has `_id` (never `id`). Dates are ISO 8601 UTC strings. Calendar da
 - `fieldErrors` maps a request field to a **key**: a key from `packages/localization/locales/en/validation.json` (e.g. `password.current`, `mobile.taken`) or an `ERROR_CODES` code. Never a sentence. The apps translate it and show it under the field.
 - `details` carries extra data for a few codes, e.g. `INVALID_OTP` → `{ attemptsLeft }`.
 - Status codes: 400 validation, 401 not signed in / token expired (the apps then refresh once), 403 role not allowed, 404 not found **or outside the caller's scope** (another patient, someone else's visit: never 403, so existence is not leaked), 409 duplicate / conflict / `VERSION_CONFLICT` / `ALREADY_PROCESSED`, 426 update required, 429 rate limited, 503 `MAINTENANCE`.
+- Caretaker sign-in location (ADR 0016): `403` with `LOCATION_REQUIRED`, `LOCATION_MOCKED`, `LOCATION_INACCURATE`, `LOCATION_NOT_LOCKED` or `LOCATION_OUTSIDE` from `POST /auth/login` and `POST /auth/refresh-token` means "do the location step", never "session expired": a refused refresh leaves the session and the refresh token (and cookie) as they were.
 - A family member whose link was removed gets `403` with code `ACCESS_REVOKED` on any request: the family apps clear their data and explain why (the socket event `family:access-revoked` does the same live).
 
 ## Lists

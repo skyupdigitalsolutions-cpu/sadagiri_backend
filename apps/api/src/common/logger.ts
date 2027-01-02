@@ -16,6 +16,10 @@ export const REDACT_PATHS = [
   '*.otp',
   '*.governmentIdNumber',
   '*.passwordHash',
+  // Caretaker sign-in locations are for admins only (ADR 0016)
+  '*.location',
+  '*.latitude',
+  '*.longitude',
 ];
 
 const options: LoggerOptions = {

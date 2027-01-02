@@ -20,6 +20,7 @@ import { registerFamilyDashboardRoutes } from './modules/family-dashboard/family
 import { registerDashboardRoutes } from './modules/dashboard/dashboard.routes';
 import { registerReportRoutes } from './modules/reports/reports.routes';
 import { registerSettingsRoutes } from './modules/settings/settings.routes';
+import { registerLoginLocationRoutes } from './modules/login-location/login-location.routes';
 import { registerAuditLogRoutes } from './modules/audit-logs/audit-logs';
 import { registerDoctorVisitRoutes } from './modules/doctor-visits/doctor-visits';
 import { registerMedicalRecordRoutes } from './modules/medical-records/medical-records';
@@ -38,6 +39,7 @@ export function buildApiRouter(): ContractRouter {
   registerUserRoutes(api);
   registerPatientRoutes(api);
   registerCaretakerRoutes(api);
+  registerLoginLocationRoutes(api);
   registerFamilyMemberRoutes(api);
   registerAdminUserRoutes(api);
   registerCarePlanRoutes(api);

@@ -11,6 +11,7 @@ import './infra/sms/sms'; // registers the sms.send job
 import './infra/push/push'; // registers the push.send job
 import { startVisitSweep, stopVisitSweep } from './modules/visits/visit-sweep';
 import { startUploadCleanup, stopUploadCleanup } from './modules/uploads/upload-cleanup';
+import { startLoginLocationCleanup, stopLoginLocationCleanup } from './modules/login-location/login-location-cleanup';
 import { getStorage } from './infra/storage/storage';
 
 const { app, endpoints } = createApp();
@@ -35,6 +36,7 @@ server.listen(env.PORT, () => {
   );
   startVisitSweep();
   startUploadCleanup();
+  startLoginLocationCleanup();
 });
 
 /**
@@ -59,6 +61,7 @@ async function shutdown(signal: string) {
 
   stopVisitSweep();
   stopUploadCleanup();
+  stopLoginLocationCleanup();
   const httpClosed = new Promise<void>((resolve) => server.close(() => resolve()));
   server.closeIdleConnections();
   await closeRealtime().catch((err: unknown) => logger.warn({ err }, 'realtime close failed'));

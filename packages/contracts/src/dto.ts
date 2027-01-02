@@ -3,10 +3,30 @@ import type { Address, EmergencyContact, Id, IsoDate, SessionUser } from './enti
 import type { PageQuery } from './envelope';
 
 /* ---------- Auth ---------- */
+/**
+ * A location reading sent by the care app at sign-in and with the first refresh of each day (caretakers only).
+ * `accuracy` is the reading's radius in metres; `mocked` is what the phone reports about fake-location apps.
+ */
+export interface LoginLocation {
+  lat: number;
+  lng: number;
+  accuracy?: number | null;
+  mocked?: boolean;
+}
 export interface LoginRequest {
   mobile: string;
   password: string;
   rememberMe: boolean;
+  /** Caretakers: required (LOCATION_REQUIRED without it). Ignored for other roles. */
+  location?: LoginLocation;
+  /** Caretakers with no locked place yet: true locks this reading as the place they work at. Ignored once locked. */
+  lockLocation?: boolean;
+}
+/** POST /auth/refresh-token. location/lockLocation: a caretaker's first refresh of the day (India date). */
+export interface RefreshRequest {
+  refreshToken?: string;
+  location?: LoginLocation;
+  lockLocation?: boolean;
 }
 export interface LoginResponse {
   token: string;

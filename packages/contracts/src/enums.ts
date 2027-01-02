@@ -183,12 +183,29 @@ export const ERROR_CODES = [
   'APP_UPDATE_REQUIRED',
   'RATE_LIMITED',
   'DOCUMENTS_MISSING',
+  // Caretaker sign-in location (ADR 0016), all 403
+  'LOCATION_REQUIRED',
+  'LOCATION_MOCKED',
+  'LOCATION_INACCURATE',
+  'LOCATION_NOT_LOCKED',
+  'LOCATION_OUTSIDE',
   'NETWORK_ERROR',
   'TIMEOUT',
   'SERVER_ERROR',
   'UNKNOWN',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
+
+/** The sign-in location errors: the apps show the location screens for these, never "session expired". */
+export const LOCATION_ERROR_CODES = ['LOCATION_REQUIRED', 'LOCATION_MOCKED', 'LOCATION_INACCURATE', 'LOCATION_NOT_LOCKED', 'LOCATION_OUTSIDE'] as const satisfies readonly ErrorCode[];
+export type LocationErrorCode = (typeof LOCATION_ERROR_CODES)[number];
+
+/** Caretaker location checks: at sign-in, or the first refresh of each India calendar day. */
+export const LOGIN_CHECK_KINDS = ['sign_in', 'daily'] as const;
+export type LoginCheckKind = (typeof LOGIN_CHECK_KINDS)[number];
+/** What a check decided. `locked` = the place was locked by this check; `allowed_by_admin` = the one-day exception. */
+export const LOGIN_CHECK_RESULTS = ['passed', 'locked', 'outside', 'inaccurate', 'mocked', 'allowed_by_admin'] as const;
+export type LoginCheckResult = (typeof LOGIN_CHECK_RESULTS)[number];
 
 /**
  * Documents an applicant uploads with their registration, which an admin opens before approving

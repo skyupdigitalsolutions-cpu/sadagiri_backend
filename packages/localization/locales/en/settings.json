@@ -105,7 +105,12 @@
     "sessionTimeoutMinutes": "Sign out after inactivity",
     "smsEnabled": "SMS",
     "whatsappEnabled": "WhatsApp",
-    "emailEnabled": "Email"
+    "emailEnabled": "Email",
+    "loginLocationTitle": "Caretaker sign-in location",
+    "loginLocationBody": "Caretakers lock the house they work in the first time they sign in. After that they can sign in, and start each day, only near it.",
+    "loginLocationEnabled": "Check the location when caretakers sign in",
+    "loginRadiusMeters": "Sign-in radius",
+    "loginLocationOff": "Off: caretakers sign in without a location check. Locked places are kept."
   },
   "units": {
     "meters": "m",

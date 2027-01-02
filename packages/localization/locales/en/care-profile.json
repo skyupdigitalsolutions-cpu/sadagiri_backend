@@ -72,5 +72,9 @@
     "confirm": "Confirm new password",
     "save": "Update password",
     "done": "Password updated"
+  },
+  "loginLocation": {
+    "locked": "Sign-in location locked on {{date}}. To change it, ask admin.",
+    "notLocked": "Sign-in location not locked yet. You lock it the first time you sign in at the house."
   }
 }

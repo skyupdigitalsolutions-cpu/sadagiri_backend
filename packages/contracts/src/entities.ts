@@ -19,6 +19,8 @@ import type {
   TaskCategory,
   UserRole,
   VisitStatus,
+  LoginCheckKind,
+  LoginCheckResult,
 } from './enums';
 
 export type Id = string;
@@ -50,6 +52,17 @@ export interface SessionUser {
   accountStatus: AccountStatus;
   linkedPatient?: { _id: Id; fullName: string } | null;
   avatarUrl?: string | null;
+  /** Caretakers only: their sign-in location state (ADR 0016). Never the coordinates. */
+  loginLocation?: SessionLoginLocation | null;
+}
+
+export interface SessionLoginLocation {
+  /** The rule applies today: admin has it switched on and no one-day exception is active. */
+  required: boolean;
+  /** When the caretaker locked their place; null = not locked yet. */
+  lockedAt: IsoDate | null;
+  /** India date ("YYYY-MM-DD") of this session's last passed check; a new day needs a new check. */
+  checkedOn: string | null;
 }
 
 export interface PatientListItem {
@@ -272,6 +285,32 @@ export interface StaffDetail extends StaffMember {
   recentVisits: Visit[];
 }
 
+/** GET /caretakers/:id/login-location (admin only): the caretaker's locked sign-in place and recent checks. */
+export interface CaretakerLoginLocation {
+  /** The locked place; null = not locked yet (they lock it at their next sign-in). */
+  place: { lat: number; lng: number; accuracy: number | null; lockedAt: IsoDate } | null;
+  /** "Allow from anywhere today": active until this instant (midnight in India), else null. */
+  allowedUntil: IsoDate | null;
+  /** Current patients: their home coordinates and the distance from the locked place (null = no place or no home coordinates). */
+  patients: Array<Ref & { lat: number | null; lng: number | null; distanceMeters: number | null }>;
+  /** The place is more than 200 m from every current patient's home that has coordinates (maybe locked at the wrong place). */
+  farFromAllPatients: boolean;
+  /** The latest 30 checks, newest first. */
+  checks: LoginLocationCheck[];
+}
+
+export interface LoginLocationCheck {
+  _id: Id;
+  at: IsoDate;
+  kind: LoginCheckKind;
+  result: LoginCheckResult;
+  lat: number | null;
+  lng: number | null;
+  accuracy: number | null;
+  /** Metres from the locked place; null when there was no place or no reading. */
+  distanceMeters: number | null;
+}
+
 export interface FamilyMember {
   _id: Id;
   name: string;
@@ -371,6 +410,10 @@ export interface SystemSettings {
   smsEnabled: boolean;
   whatsappEnabled: boolean;
   emailEnabled: boolean;
+  /** Caretakers sign in only near their locked place (ADR 0016). Off = they sign in as before. */
+  loginLocationEnabled: boolean;
+  /** How far (metres) from the locked place a caretaker may sign in: 50–500, default 100. */
+  loginRadiusMeters: number;
 }
 
 export interface NotificationPreferences {

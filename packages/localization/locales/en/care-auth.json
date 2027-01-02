@@ -142,5 +142,63 @@
     "notFoundTitle": "We couldn't find this registration",
     "notFoundBody": "It may have been removed. Please register again or call the helpline.",
     "backToSignIn": "Back to sign in"
+  },
+  "location": {
+    "checking": "Checking your location",
+    "checkingHint": "This takes up to 20 seconds. Stay where you are.",
+    "lockTitle": "Lock this location",
+    "accuracy": "GPS accuracy: about {{meters}} m",
+    "accuracyUnknown": "GPS accuracy: unknown",
+    "lockWarning": "Do this only when you are inside the house where you work. You can't change it later. Only admin can.",
+    "lock": "Lock this location",
+    "notNow": "Not now",
+    "back": "Back to sign-in",
+    "checkAgain": "Check again",
+    "openSettings": "Open phone Settings",
+    "queueWaiting_one": "1 saved item will be sent after the check passes.",
+    "queueWaiting_other": "{{count}} saved items will be sent after the check passes.",
+    "problems": {
+      "outside": {
+        "title": "You are too far from the house",
+        "body": "You are about {{distance}} m from the place locked for you. You can sign in within {{radius}} m of it. Go inside the house and check again."
+      },
+      "inaccurate": {
+        "title": "GPS signal is weak",
+        "body": "Go near a window or step outside and try again."
+      },
+      "gpsOff": {
+        "title": "Location is turned off",
+        "body": "Turn on Location (GPS) on your phone, then check again."
+      },
+      "denied": {
+        "title": "Location permission is off",
+        "body": "Sadagiri Care Team needs your location to confirm you are at the house. Open phone Settings and allow location."
+      },
+      "deniedAsk": {
+        "body": "Sadagiri Care Team needs your location to confirm you are at the house. Tap Check again and allow location when the phone asks."
+      },
+      "approximate": {
+        "title": "Precise location is off",
+        "body": "The app only has your approximate location. In phone Settings, turn on Precise location for Sadagiri Care Team."
+      },
+      "mocked": {
+        "title": "A fake location app is on",
+        "body": "Your phone says an app is changing your location. Turn it off (or turn off mock location in developer options), then check again."
+      },
+      "unavailable": {
+        "title": "Couldn't find your location",
+        "body": "Make sure Location is on, go near a window and check again."
+      },
+      "notLocked": {
+        "title": "Lock the house location first",
+        "body": "Lock the location when you are inside the house where you work. Then you can start your day. Call the admin desk if you need help."
+      }
+    },
+    "emergency": {
+      "title": "Emergency? You can always call.",
+      "ambulance": "Call {{number}}",
+      "helpline": "Helpline",
+      "adminDesk": "Admin desk"
+    }
   }
 }

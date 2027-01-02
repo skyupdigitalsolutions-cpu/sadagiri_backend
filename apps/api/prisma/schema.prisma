@@ -262,6 +262,20 @@ enum AuditAction {
   export // report CSV exports
 }
 
+enum LoginCheckKind { // LOGIN_CHECK_KINDS
+  sign_in
+  daily
+}
+
+enum LoginCheckResult { // LOGIN_CHECK_RESULTS
+  passed
+  locked
+  outside
+  inaccurate
+  mocked
+  allowed_by_admin
+}
+
 enum DevicePlatform { // DeviceRegistration.platform
   android
   ios
@@ -372,6 +386,8 @@ model User {
   carePlansCreated     CarePlan[]                @relation("CarePlanCreatedBy")
   auditLogs            AuditLog[]
   settingsUpdated      Setting[]
+  loginLocation        CaretakerLoginLocation?
+  loginLocationChecks  LoginLocationCheck[]
 
   @@index([role, accountStatus])
   @@index([accountStatus, createdAt(sort: Desc)])
@@ -393,11 +409,50 @@ model Session {
   lastUsedAt       DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
   expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
   revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  /// Caretakers: India date of the last passed sign-in location check; a new day needs a new one (ADR 0016).
+  locationCheckedOn DateTime? @map("location_checked_on") @db.Date
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, revokedAt])
   @@map("sessions")
+}
+
+/// The place a caretaker may sign in from (ADR 0016). One row per caretaker. The place is locked once by the
+/// caretaker and only an admin can clear it (place columns back to NULL). allowed_until: the admin's
+/// "allow from anywhere today" exception. Coordinates are read by admins only.
+model CaretakerLoginLocation {
+  userId       String    @id @map("user_id") @db.Uuid
+  latitude     Decimal?  @db.Decimal(9, 6)
+  longitude    Decimal?  @db.Decimal(9, 6)
+  accuracyM    Int?      @map("accuracy_m")
+  lockedAt     DateTime? @map("locked_at") @db.Timestamptz(3)
+  allowedUntil DateTime? @map("allowed_until") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("caretaker_login_locations")
+}
+
+/// Every sign-in location check of a caretaker, passed or refused (not LOCATION_REQUIRED / LOCATION_NOT_LOCKED,
+/// which are steps of signing in). Append-only for the app; a daily job deletes rows older than 90 days.
+model LoginLocationCheck {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  checkedAt DateTime         @default(now()) @map("checked_at") @db.Timestamptz(3)
+  kind      LoginCheckKind
+  result    LoginCheckResult
+  latitude  Decimal?         @db.Decimal(9, 6)
+  longitude Decimal?         @db.Decimal(9, 6)
+  accuracyM Int?             @map("accuracy_m")
+  distanceM Int?             @map("distance_m")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, checkedAt(sort: Desc)])
+  @@index([checkedAt])
+  @@map("login_location_checks")
 }
 
 /// POST /users/me/fcm-token, DELETE /users/me/fcm-token/:token

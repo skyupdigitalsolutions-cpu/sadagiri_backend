@@ -2,7 +2,7 @@
 
 Generated from `packages/contracts/src/endpoints.ts` by `node scripts/check-api-contract.mjs --docs`. Do not edit by hand.
 
-Base path `/api/v1`. 120 endpoints. Conventions (envelope, errors, headers, pagination, uploads): [README.md](README.md). Real-time events: [realtime.md](realtime.md).
+Base path `/api/v1`. 123 endpoints. Conventions (envelope, errors, headers, pagination, uploads): [README.md](README.md). Real-time events: [realtime.md](realtime.md).
 
 Access: `public` no sign-in · `any` any signed-in user · `admin` admin and super admin · `super_admin` · `staff` caretaker, nurse, doctor · `doctor` · `family`. ✱ = accepts `Idempotency-Key`.
 
@@ -10,8 +10,8 @@ Access: `public` no sign-in · `any` any signed-in user · `admin` admin and sup
 
 | Endpoint | Access | Request | Response (`data`) | Called by | Notes |
 |---|---|---|---|---|---|
-| `POST /auth/login`<br>Sign in with mobile number and password | public | body: `LoginRequest` | `LoginResponse` | admin-web, family-web, care-mobile, family-mobile | 10 consecutive wrong passwords → ACCOUNT_LOCKED for 30 min (details.lockedUntil); separately 5 requests/min per IP → RATE_LIMITED (429). pending_approval → PENDING_APPROVAL, rejected → ACCOUNT_REJECTED, deactivated → ACCOUNT_DEACTIVATED. Web callers (no X-Platform header) also get the refresh token as an httpOnly cookie. |
-| `POST /auth/refresh-token`<br>Swap a refresh token for a new access token | public | body: `{ refreshToken?: string }` | `RefreshResponse` | admin-web, family-web, care-mobile, family-mobile | Token from the body first, else the httpOnly cookie (web). Rotates the token; a reused one revokes all of that user's sessions. Deactivated users get ACCOUNT_DEACTIVATED. |
+| `POST /auth/login`<br>Sign in with mobile number and password | public | body: `LoginRequest` | `LoginResponse` | admin-web, family-web, care-mobile, family-mobile | 10 consecutive wrong passwords → ACCOUNT_LOCKED for 30 min (details.lockedUntil); separately 5 requests/min per IP → RATE_LIMITED (429). pending_approval → PENDING_APPROVAL, rejected → ACCOUNT_REJECTED, deactivated → ACCOUNT_DEACTIVATED. Web callers (no X-Platform header) also get the refresh token as an httpOnly cookie. Caretakers, after the password and account checks and on every platform (403, ADR 0016): no location → LOCATION_REQUIRED; mocked → LOCATION_MOCKED; accuracy missing or over 100 m → LOCATION_INACCURATE (details.accuracyMeters, requiredMeters); no locked place and lockLocation not true → LOCATION_NOT_LOCKED (no token); lockLocation true needs accuracy 50 m or better and locks the place; further than loginRadiusMeters from it → LOCATION_OUTSIDE (details.distanceMeters, radiusMeters). LOCATION_REQUIRED and LOCATION_NOT_LOCKED do not count against the 5 per minute. |
+| `POST /auth/refresh-token`<br>Swap a refresh token for a new access token | public | body: `RefreshRequest` | `RefreshResponse` | admin-web, family-web, care-mobile, family-mobile | Token from the body first, else the httpOnly cookie (web). Rotates the token; a reused one revokes all of that user's sessions. Deactivated users get ACCOUNT_DEACTIVATED. A caretaker session without a passed location check today (India date) gets the sign-in location rules first (LOCATION_REQUIRED, LOCATION_MOCKED, LOCATION_INACCURATE, LOCATION_NOT_LOCKED, LOCATION_OUTSIDE; 403): a failed check does not rotate the token or end the session, so the same token works with a good location. |
 | `POST /auth/logout`<br>Revoke this device's session | any | body: `{ refreshToken?: string }` | `void` | admin-web, family-web, care-mobile, family-mobile | Also clears the cookie on web. |
 | `POST /auth/forgot-password`<br>Send a 6-digit OTP by SMS | public | body: `ForgotPasswordRequest` | `ForgotPasswordResponse` | admin-web, family-web, care-mobile, family-mobile | Same answer whether or not the number exists. 3 per hour → OTP_LIMIT. |
 | `POST /auth/verify-otp`<br>Check the OTP and get a reset token | public | body: `VerifyOtpRequest` | `VerifyOtpResponse` | admin-web, family-web, care-mobile, family-mobile | INVALID_OTP (details.attemptsLeft), OTP_EXPIRED. Reset token valid 5 min. |
@@ -79,6 +79,9 @@ Access: `public` no sign-in · `any` any signed-in user · `admin` admin and sup
 | `POST /caretakers/:id/reject`<br>Reject a registration | admin | body: `{ reason: string }` | `{ status: string }` | admin-web |  |
 | `PUT /caretakers/:id/deactivate`<br>Deactivate | admin | — | `{ status: string }` | admin-web | Revokes sessions; emits account:deactivated. |
 | `PUT /caretakers/:id/reactivate`<br>Reactivate | admin | — | `{ status: string }` | admin-web |  |
+| `GET /caretakers/:id/login-location`<br>Caretaker sign-in location: locked place, distance to patients, latest 30 checks | admin | — | `CaretakerLoginLocation` | admin-web | Caretakers only: any other account → NOT_FOUND. |
+| `POST /caretakers/:id/login-location/reset`<br>Clear the locked sign-in place and end the caretaker's sessions | admin | body: `{ reason: string }` | `CaretakerLoginLocation` | admin-web | They lock a new place at their next sign-in. Audited with the reason, never coordinates. |
+| `POST /caretakers/:id/login-location/allow-today`<br>Let the caretaker sign in from anywhere until midnight (India) | admin | body: `{ reason: string }` | `CaretakerLoginLocation` | admin-web | For hospital days or a broken GPS. Audited with the reason. |
 | `GET /caretakers/check-mobile`<br>Is this mobile free? | admin | query: number | `{ available: boolean }` | admin-web |  |
 | `GET /staff/lookup`<br>Staff picker | admin | query: role | `Array&lt;Ref & { role: StaffRole }&gt;` | admin-web |  |
 | `GET /family-members`<br>Family accounts | admin | query: FamilyListQuery | `Paged&lt;FamilyMember&gt;` | admin-web |  |

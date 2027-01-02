@@ -1,4 +1,5 @@
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
+import { LOCATION_ERROR_CODES } from '@fc/contracts';
 import { env, isProd } from '../../config/env';
 import { AppError } from '../../common/errors';
 import { sendData } from '../../common/http';
@@ -38,10 +39,12 @@ export const authController = {
     const body = parse(refreshBody, req.body);
     // Token from the body first, else the httpOnly cookie (web).
     try {
-      sendSession(req, res, await authService.refresh(body.refreshToken ?? cookieToken(req), metaOf(req)));
+      sendSession(req, res, await authService.refresh(body.refreshToken ?? cookieToken(req), metaOf(req), { location: body.location, lockLocation: body.lockLocation }));
     } catch (err) {
-      // A dead session's cookie is useless: drop it. Keep it on rate limits and server errors.
-      if (err instanceof AppError && (err.status === 401 || err.status === 403)) res.clearCookie(env.REFRESH_COOKIE_NAME, cookieBase);
+      // A dead session's cookie is useless: drop it. Keep it on rate limits, server errors and a refused location
+      // check (the session is still alive: the same cookie works once the caretaker is at the house).
+      const locationRefusal = err instanceof AppError && (LOCATION_ERROR_CODES as readonly string[]).includes(err.code);
+      if (err instanceof AppError && (err.status === 401 || err.status === 403) && !locationRefusal) res.clearCookie(env.REFRESH_COOKIE_NAME, cookieBase);
       throw err;
     }
   }) satisfies RequestHandler,

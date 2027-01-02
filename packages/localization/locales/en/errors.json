@@ -36,7 +36,12 @@
     "DUPLICATE_REGISTRATION": "Registration number is already registered",
     "VISIT_CLOSED": "This visit is already closed. Pull down to refresh.",
     "APP_UPDATE_REQUIRED": "A new version of the app is available. Please update to continue",
-    "DOCUMENTS_MISSING": "A required document has not been uploaded. Ask the person to register again with all documents, or reject the request."
+    "DOCUMENTS_MISSING": "A required document has not been uploaded. Ask the person to register again with all documents, or reject the request.",
+    "LOCATION_REQUIRED": "Your location is needed to sign in. Turn on location and try again.",
+    "LOCATION_MOCKED": "A fake location app is turned on. Turn it off and try again.",
+    "LOCATION_INACCURATE": "The GPS signal is too weak. Go near a window or step outside and try again.",
+    "LOCATION_NOT_LOCKED": "Lock the location of the house where you work to continue.",
+    "LOCATION_OUTSIDE": "You are too far from the house where you work."
   },
   "reference": "Reference ID: {{id}}",
   "app": {

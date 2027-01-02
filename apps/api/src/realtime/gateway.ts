@@ -1,5 +1,6 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
+import { decodeJwt } from 'jose';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { ADMIN_ROLES, type ClientToServer, type ServerToClient } from '@fc/contracts';
 import { env } from '../config/env';
@@ -13,9 +14,12 @@ import { setOutboxEmitter, startOutboxSweep, stopOutboxSweep } from '../infra/ou
 import { rooms } from './rooms';
 import { setRoomJoiner } from './membership';
 import { conversationsService } from '../modules/conversations/conversations.service';
+import { loginLocationService, nextIndiaMidnight } from '../modules/login-location/login-location.service';
 
 interface SocketData {
   auth: AuthContext;
+  /** Caretakers (ADR 0016): when this socket must close for the daily location check; null = no deadline. */
+  closeAt: number | null;
 }
 
 export type Io = Server<ClientToServer, ServerToClient, Record<string, never>, SocketData>;
@@ -27,6 +31,24 @@ export { rooms };
 const NOTICE_GRACE_MS = 3_000;
 /** account:deactivated / family:access-revoked: let the event reach the client before closing the socket. */
 const DISCONNECT_AFTER_EMIT_MS = 500;
+
+/** Spread the midnight disconnects of many caretaker sockets over this window. */
+const MIDNIGHT_SPREAD_MS = 60_000;
+
+/**
+ * Caretaker sockets and the daily location check (ADR 0016). A session that passed today's check (or has the
+ * one-day exception, or the rule is off) may stay until the next midnight in India. One without today's check is
+ * closed when its access token expires (at most 15 minutes), like its HTTP requests; after that it can only
+ * reconnect with a token from a refresh that passed the check.
+ */
+export async function caretakerSocketCloseAt(auth: AuthContext, tokenExpMs: number, now = new Date()): Promise<number | null> {
+  if (auth.role !== 'caretaker') return null;
+  const session = await getDb().session.findUnique({ where: { id: auth.sessionId }, select: { locationCheckedOn: true } });
+  if (await loginLocationService.sessionClearedToday(auth.userId, session?.locationCheckedOn ?? null, now)) {
+    return nextIndiaMidnight(now).getTime() + Math.floor(Math.random() * MIDNIGHT_SPREAD_MS);
+  }
+  return tokenExpMs;
+}
 
 /** Patient rooms from the database (current assignments, the active family link), checked on every connect. */
 async function patientRooms(auth: AuthContext): Promise<string[]> {
@@ -72,6 +94,8 @@ export function attachRealtime(server: HttpServer): Io {
       const claims = await verifyAccessToken(token);
       if (await revocationOf(claims.sessionId)) throw new Error('session ended');
       socket.data.auth = claims;
+      const exp = decodeJwt(token).exp;
+      socket.data.closeAt = await caretakerSocketCloseAt(claims, typeof exp === 'number' ? exp * 1000 : Date.now());
       next();
     } catch {
       next(new Error('UNAUTHORIZED'));
@@ -80,6 +104,11 @@ export function attachRealtime(server: HttpServer): Io {
 
   io.on('connection', (socket) => {
     const { userId, role, sessionId } = socket.data.auth;
+    if (socket.data.closeAt !== null) {
+      const timer = setTimeout(() => socket.disconnect(true), Math.max(0, socket.data.closeAt - Date.now()));
+      timer.unref();
+      socket.on('disconnect', () => clearTimeout(timer));
+    }
     void socket.join([rooms.user(userId), rooms.session(sessionId), ...(ADMIN_ROLES.includes(role) ? [rooms.admins] : [])]);
     patientRooms(socket.data.auth)
       .then((list) => list.length && socket.join(list))

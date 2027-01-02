@@ -13,6 +13,8 @@ export const SYSTEM_DEFAULTS: SystemSettings = {
   smsEnabled: true,
   whatsappEnabled: false,
   emailEnabled: true,
+  loginLocationEnabled: true,
+  loginRadiusMeters: 100,
 };
 
 export type StoredAppSettings = Omit<AppConfig, 'checkIn'> & { checkIn: { gpsEnabled: boolean } };

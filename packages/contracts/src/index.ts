@@ -12,3 +12,4 @@ export * from './family';
 export * from './staff';
 export * from './realtime';
 export * from './push';
+export * from './geo';

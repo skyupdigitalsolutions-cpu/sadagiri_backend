@@ -20,6 +20,8 @@ export interface Limiter {
   consume(key: string): Promise<void>;
   /** Clears the counter for a key (e.g. after a successful sign-in). */
   reset(key: string): Promise<void>;
+  /** Gives one hit back (a request that turned out to be a normal step, e.g. "send your location"). */
+  refund(key: string): Promise<void>;
 }
 
 /** Redis-backed when REDIS_URL is set; in-memory (per process) otherwise. */
@@ -55,6 +57,9 @@ export function createLimiter(opts: LimitOptions): Limiter {
     },
     async reset(key) {
       await get().delete(key).catch(() => undefined);
+    },
+    async refund(key) {
+      await get().reward(key, 1).catch(() => undefined);
     },
   };
 }

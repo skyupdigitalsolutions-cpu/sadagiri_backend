@@ -3,6 +3,7 @@ import {
   changePasswordSchema,
   familyChangePasswordSchema,
   forgotMobileSchema,
+  loginLocationSchema,
   loginSchema,
   mobileSchema,
   otpSchema,
@@ -10,9 +11,18 @@ import {
 } from '@fc/validation';
 
 /** Request bodies. Reuses the shared client schemas (messages are validation keys), so both sides agree. */
-export const loginBody = loginSchema.extend({ rememberMe: z.boolean().default(false) });
+export const loginBody = loginSchema.extend({
+  rememberMe: z.boolean().default(false),
+  // Caretakers' sign-in location (ADR 0016); ignored for other roles.
+  location: loginLocationSchema.optional(),
+  lockLocation: z.boolean().optional(),
+});
 
-export const refreshBody = z.object({ refreshToken: z.string().min(1).max(200).optional() });
+export const refreshBody = z.object({
+  refreshToken: z.string().min(1).max(200).optional(),
+  location: loginLocationSchema.optional(),
+  lockLocation: z.boolean().optional(),
+});
 
 export const forgotPasswordBody = forgotMobileSchema;
 

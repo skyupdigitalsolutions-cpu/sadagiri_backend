@@ -113,5 +113,53 @@
     "passwordHint": "8+ characters with uppercase, lowercase, a number and a symbol",
     "submit": "Add member",
     "creating": "Adding…"
+  },
+  "loginLocation": {
+    "title": "Sign-in location",
+    "description": "Where this caretaker can sign in from. Visible to admins only.",
+    "locked": "Locked",
+    "lockedOn": "Locked on {{date}}",
+    "accuracy": "GPS accuracy {{meters}} m",
+    "notLocked": "Not locked",
+    "notLockedHint": "They lock it the first time they sign in at the house.",
+    "openMap": "Open in Google Maps",
+    "map": "Map",
+    "allowedUntil": "Allowed to sign in from anywhere until {{time}}.",
+    "farWarning": "The locked place is more than {{meters}} m from every current patient’s home. It may have been locked at the wrong place.",
+    "patientsHeading": "Distance from current patients’ homes",
+    "distance": "{{meters}} m",
+    "noDistance": "No distance",
+    "checksHeading": "Latest {{count}} checks",
+    "noChecks": "No checks yet.",
+    "cols": {
+      "time": "Time",
+      "kind": "Check",
+      "result": "Result",
+      "distance": "Distance",
+      "map": "Map"
+    },
+    "kind": {
+      "sign_in": "Sign-in",
+      "daily": "Daily"
+    },
+    "result": {
+      "passed": "Passed",
+      "locked": "Locked here",
+      "outside": "Too far",
+      "inaccurate": "Weak GPS",
+      "mocked": "Fake location",
+      "allowed_by_admin": "Allowed by admin"
+    },
+    "reset": "Reset location",
+    "resetTitle": "Reset the sign-in location?",
+    "resetBody": "<b>{{name}}</b> will be signed out on every device and will lock a new place at their next sign-in.",
+    "allowToday": "Allow from anywhere today",
+    "allowTitle": "Allow sign-in from anywhere today?",
+    "allowBody": "<b>{{name}}</b> can sign in from anywhere until midnight (India time). Their location is still recorded when the phone sends it.",
+    "reason": "Reason (saved in the audit log)",
+    "toast": {
+      "reset": "Sign-in location reset for {{name}}",
+      "allow": "{{name}} can sign in from anywhere until midnight"
+    }
   }
 }

@@ -1,4 +1,4 @@
-import type { CheckInResponse } from '@fc/contracts';
+import { distanceMeters, type CheckInResponse, type LatLng } from '@fc/contracts';
 import { getDb, type Db, type Tx } from '../../config/database';
 import { writeAudit } from '../../common/audit';
 import type { AuthContext, RequestMeta } from '../../common/context';
@@ -15,22 +15,10 @@ export const CHECK_IN_OPENS_MS = 30 * 60_000;
 /** Phone clocks drift: a check-in "at" up to this far ahead of the server is accepted. */
 const CLOCK_SKEW_MS = 5 * 60_000;
 
-interface Point {
-  lat: number;
-  lng: number;
-}
+/** Distance: the shared haversine in @fc/contracts (also used by the caretaker sign-in location rule). */
+export { distanceMeters };
 
-/** Great-circle distance in metres (haversine). */
-export function distanceMeters(a: Point, b: Point): number {
-  const R = 6_371_000;
-  const rad = (x: number) => (x * Math.PI) / 180;
-  const dLat = rad(b.lat - a.lat);
-  const dLng = rad(b.lng - a.lng);
-  const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return Math.round(2 * R * Math.asin(Math.sqrt(s)));
-}
-
-const pointOf = (lat: { toNumber(): number } | null, lng: { toNumber(): number } | null): Point | null => (lat && lng ? { lat: lat.toNumber(), lng: lng.toNumber() } : null);
+const pointOf = (lat: { toNumber(): number } | null, lng: { toNumber(): number } | null): LatLng | null => (lat && lng ? { lat: lat.toNumber(), lng: lng.toNumber() } : null);
 
 function facts(v: OwnVisitRow): VisitFacts {
   return { id: v.id, patientId: v.patientId, patientName: v.patient.name, staffId: v.caretaker.id, staffName: v.caretaker.name, start: istInstant(v.date, v.startTime), end: istInstant(v.date, v.endTime) };
@@ -40,7 +28,7 @@ function facts(v: OwnVisitRow): VisitFacts {
  * Distance from the patient's home, when GPS check is on (settings.app.checkIn.gpsEnabled), the phone sent a
  * location and the patient has coordinates. Outside the radius is recorded (withinRadius = false), never blocked.
  */
-async function measure(v: OwnVisitRow, location: CheckInInput['location']): Promise<{ distance: number | null; within: boolean | null; store: Point | null }> {
+async function measure(v: OwnVisitRow, location: CheckInInput['location']): Promise<{ distance: number | null; within: boolean | null; store: LatLng | null }> {
   const config = await settingsService.appConfig();
   if (!config.checkIn.gpsEnabled || !location) return { distance: null, within: null, store: null };
   const home = pointOf(v.patient.latitude, v.patient.longitude);

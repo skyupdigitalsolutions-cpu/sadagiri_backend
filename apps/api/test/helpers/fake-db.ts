@@ -37,6 +37,8 @@ const MODELS = [
   'doctorVisitRecord',
   'conversation',
   'message',
+  'caretakerLoginLocation',
+  'loginLocationCheck',
 ] as const;
 type ModelName = (typeof MODELS)[number];
 

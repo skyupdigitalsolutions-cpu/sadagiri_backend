@@ -186,5 +186,8 @@
   },
   "settings": {
     "range": "Enter a whole number in the allowed range"
+  },
+  "loginLocation": {
+    "reason": "Please give a reason (10–500 characters)"
   }
 }

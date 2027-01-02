@@ -44,6 +44,22 @@ export const loginSchema = z.object({
 });
 export type LoginForm = z.input<typeof loginSchema>;
 
+/**
+ * A caretaker's location reading at sign-in or at the daily check (ADR 0016). Numbers only; the API alone
+ * decides what they mean. Accuracy is the reading's radius in metres (the phone's estimate).
+ */
+export const loginLocationSchema = z.strictObject({
+  lat: z.number().finite().min(-90).max(90),
+  lng: z.number().finite().min(-180).max(180),
+  accuracy: z.number().finite().min(0).max(100_000).nullable().optional(),
+  mocked: z.boolean().optional(),
+});
+
+/** Admin: reset a caretaker's sign-in location or allow today from anywhere. */
+export const loginLocationActionSchema = z.object({
+  reason: z.string().trim().min(10, 'loginLocation.reason').max(500, 'loginLocation.reason'),
+});
+
 export const forgotMobileSchema = z.object({ mobile: mobileSchema });
 export const otpSchema = z.object({
   otp: z.string().regex(/^\d{6}$/, 'otp.invalid'),

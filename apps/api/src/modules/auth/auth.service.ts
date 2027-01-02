@@ -3,7 +3,9 @@ import type {
   ForgotPasswordResponse,
   LoginRequest,
   LoginResponse,
+  RefreshRequest,
   RefreshResponse,
+  SessionUser,
   UserRole,
   VerifyOtpResponse,
 } from '@fc/contracts';
@@ -22,6 +24,7 @@ import { maskMobile, toSessionUser } from './auth.serializer';
 import { OTP_RESEND_SECONDS, OTP_TTL_SECONDS, otpStore } from './otp-store';
 import { burnVerifyTime, hashPassword, needsRehash, verifyPassword } from './password';
 import { markSessionsRevoked } from './session-revocation';
+import { loginLocationService, type LocationInput } from '../login-location/login-location.service';
 import {
   ACCESS_TTL_SECONDS,
   RESET_TTL_SECONDS,
@@ -89,6 +92,15 @@ async function issueTokens(user: { id: string; role: UserRole }, sessionId: stri
   return signAccessToken({ userId: user.id, role: user.role, sessionId });
 }
 
+/** "Send your location" and "lock your place" are normal steps of a caretaker's first sign-in, not attempts. */
+const SIGN_IN_STEPS = new Set(['LOCATION_REQUIRED', 'LOCATION_NOT_LOCKED']);
+
+/** Caretakers get their sign-in location state with the session (ADR 0016); other roles nothing extra. */
+async function withLocationInfo(user: SessionUser, row: { id: string; role: string }, checkedOn: Date | null): Promise<SessionUser> {
+  const info = await loginLocationService.sessionInfo(row, checkedOn);
+  return info ? { ...user, loginLocation: info } : user;
+}
+
 export const authService = {
   /* ───────────── Sign in ───────────── */
   async login(input: LoginRequest, meta: RequestMeta): Promise<IssuedSession> {
@@ -122,6 +134,19 @@ export const authService = {
     if (blocked) throw blocked;
     if (lostPatientAccess(user)) throw accessRevoked();
 
+    // Caretakers: the sign-in location rule, on every platform (ADR 0016). Only after the password and the account
+    // checks, so a wrong password says nothing about location.
+    let locationCheckedOn: Date | null = null;
+    if (user.role === 'caretaker') {
+      const located: LocationInput = { location: input.location, lockLocation: input.lockLocation };
+      try {
+        locationCheckedOn = (await loginLocationService.enforce(user.id, 'sign_in', located)).checkedOn;
+      } catch (err) {
+        if (err instanceof AppError && SIGN_IN_STEPS.has(err.code)) await limits.loginPerIp.refund(meta.ip ?? 'unknown');
+        throw err;
+      }
+    }
+
     const sessionId = randomUUID();
     const refresh = newRefreshToken(sessionId);
     const ttl = refreshTtlMs(input.rememberMe);
@@ -138,11 +163,12 @@ export const authService = {
         ipAddress: meta.ip,
         rememberMe: input.rememberMe,
         expiresAt: new Date(now.getTime() + ttl),
+        locationCheckedOn,
       });
       await writeAudit(tx, { action: 'login', resource: 'user', resourceId: user.id, resourceLabel: user.name, performedById: user.id, changes: { platform: meta.platform } }, meta);
     });
 
-    const sessionUser = await toSessionUser({ ...user, accountStatus: user.accountStatus === 'locked' ? 'active' : user.accountStatus });
+    const sessionUser = await withLocationInfo(await toSessionUser({ ...user, accountStatus: user.accountStatus === 'locked' ? 'active' : user.accountStatus }), user, locationCheckedOn);
     return {
       body: { token: await issueTokens(user, sessionId), refreshToken: refresh.token, expiresIn: ACCESS_TTL_SECONDS, user: sessionUser },
       cookieMaxAgeMs: input.rememberMe ? ttl : null,
@@ -150,7 +176,7 @@ export const authService = {
   },
 
   /* ───────────── Refresh (rotation + reuse detection) ───────────── */
-  async refresh(token: string | undefined, meta: RequestMeta): Promise<IssuedSession> {
+  async refresh(token: string | undefined, meta: RequestMeta, located: Omit<RefreshRequest, 'refreshToken'> = {}): Promise<IssuedSession> {
     await limits.refreshPerIp.consume(meta.ip ?? 'unknown');
     const parsed = token ? parseRefreshToken(token) : null;
     if (!parsed) throw unauthorized('No valid refresh token');
@@ -178,9 +204,19 @@ export const authService = {
       throw blocked;
     }
 
+    // Caretakers: one passed location check per India day, BEFORE rotation. A refusal leaves the token and the
+    // session exactly as they were (no rotation, no revocation, not a reuse), so the same token works once the
+    // caretaker is back at the house. Sessions from before this rule have no check date and go through it too.
+    let checkedOn = session.locationCheckedOn;
+    let checkedNow: Date | null = null;
+    if (session.user.role === 'caretaker' && (await loginLocationService.dailyCheckDue(checkedOn))) {
+      checkedNow = (await loginLocationService.enforce(session.userId, 'daily', { location: located.location, lockLocation: located.lockLocation })).checkedOn;
+      checkedOn = checkedNow ?? checkedOn;
+    }
+
     const next = newRefreshToken(session.id);
     const ttl = refreshTtlMs(session.rememberMe);
-    const rotated = await authRepository.rotateSession(db, session.id, parsed.hash, next.hash, new Date(now + ttl), meta.ip);
+    const rotated = await authRepository.rotateSession(db, session.id, parsed.hash, next.hash, new Date(now + ttl), meta.ip, checkedNow);
     if (!rotated) throw unauthorized('Refresh token already used');
 
     const row = await authRepository.findSessionUser(db, session.userId);
@@ -190,7 +226,7 @@ export const authService = {
       throw accessRevoked();
     }
     return {
-      body: { token: await issueTokens(row, session.id), refreshToken: next.token, expiresIn: ACCESS_TTL_SECONDS, user: await toSessionUser(row) } satisfies RefreshResponse,
+      body: { token: await issueTokens(row, session.id), refreshToken: next.token, expiresIn: ACCESS_TTL_SECONDS, user: await withLocationInfo(await toSessionUser(row), row, checkedOn) } satisfies RefreshResponse,
       cookieMaxAgeMs: session.rememberMe ? ttl : null,
     };
   },

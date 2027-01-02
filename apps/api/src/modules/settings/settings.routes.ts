@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
-import type { SystemSettings } from '@fc/contracts';
+import { LOGIN_LOCATION, type SystemSettings } from '@fc/contracts';
 import { getDb } from '../../config/database';
 import type { Prisma } from '../../generated/prisma/client';
 import { writeAudit } from '../../common/audit';
@@ -23,6 +23,8 @@ export const systemSettingsBody = z.strictObject({
   smsEnabled: flag,
   whatsappEnabled: flag,
   emailEnabled: flag,
+  loginLocationEnabled: flag,
+  loginRadiusMeters: range(LOGIN_LOCATION.minRadiusMeters, LOGIN_LOCATION.maxRadiusMeters),
 });
 
 export const systemSettingsService = {

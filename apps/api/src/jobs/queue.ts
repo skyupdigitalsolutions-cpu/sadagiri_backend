@@ -21,6 +21,8 @@ export interface JobTypes {
   'push.send': { notificationIds: string[] };
   /** Delete uploads nobody claimed within 24 h (modules/uploads/upload-cleanup.ts), hourly. */
   'uploads.cleanup': Record<string, never>;
+  /** Delete sign-in location checks older than 90 days (modules/login-location), daily. */
+  'loginLocation.cleanup': Record<string, never>;
 }
 export type JobName = keyof JobTypes;
 type Handler<N extends JobName> = (data: JobTypes[N]) => Promise<void>;

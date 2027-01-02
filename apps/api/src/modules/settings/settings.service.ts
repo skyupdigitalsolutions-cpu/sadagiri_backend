@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { AppConfig, SystemSettings } from '@fc/contracts';
+import { LOGIN_LOCATION, type AppConfig, type SystemSettings } from '@fc/contracts';
 import { APP_DEFAULTS, SYSTEM_DEFAULTS, type StoredAppSettings } from './settings.defaults';
 import { getDb } from '../../config/database';
 import { logger } from '../../common/logger';
@@ -21,6 +21,8 @@ const systemSchema = z.object({
   smsEnabled: z.boolean(),
   whatsappEnabled: z.boolean(),
   emailEnabled: z.boolean(),
+  loginLocationEnabled: z.boolean(),
+  loginRadiusMeters: z.number().int().min(LOGIN_LOCATION.minRadiusMeters).max(LOGIN_LOCATION.maxRadiusMeters),
 });
 const appSchema = z.object({
   minVersion: semver,
